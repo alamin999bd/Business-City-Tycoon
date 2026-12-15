@@ -120,3 +120,21 @@ jobs:
           path: build/BusinessCityTycoon-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+  source-package:
+    name: Package clean source ZIP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create source archive
+        run: |
+          mkdir -p dist
+          git archive --format=zip --output=dist/Business-City-Tycoon-Source.zip HEAD
+          test -s dist/Business-City-Tycoon-Source.zip
+          unzip -t dist/Business-City-Tycoon-Source.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Business-City-Tycoon-Source
+          path: dist/Business-City-Tycoon-Source.zip
+          if-no-files-found: error
+          retention-days: 90
