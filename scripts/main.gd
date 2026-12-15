@@ -471,6 +471,7 @@ func _setup_ui() -> void:
 	_add_action_button(actions,"Staff roster","👥 Staff",_on_staff_roster_pressed)
 	_add_action_button(actions,"Train employee","🎓 Train",_on_train_pressed)
 	_add_action_button(actions,"Promote employee","⭐ Promote",_on_promote_pressed)
+	_add_action_button(actions,"Change employee role","🔁 Role",_on_change_role_pressed)
 	_add_action_button(actions,"City overview","🌆 Cities",_on_city_overview_pressed)
 	_add_action_button(actions,"Unlock next city","🔓 Unlock",_on_city_pressed)
 	_add_action_button(actions,"Change language","বাংলা / EN",_on_language_pressed)
@@ -592,6 +593,30 @@ func _on_promote_pressed() -> void:
 		return
 	var index := posmod(GameState.selected_employee,GameState.employees.size())
 	status_label.text = GameState.get_text("Employee promoted","কর্মচারীর পদোন্নতি হয়েছে") if GameState.promote_employee(index) else GameState.get_text("Not enough money","পর্যাপ্ত টাকা নেই")
+	_refresh_ui()
+
+func _on_change_role_pressed() -> void:
+	if GameState.employees.is_empty():
+		status_label.text = GameState.get_text("Hire an employee first","আগে কর্মচারী নিয়োগ করুন")
+		return
+	var index := posmod(GameState.selected_employee,GameState.employees.size())
+	var emp: Dictionary = GameState.employees[index]
+	var employee_level := int(emp.get("level",1))
+	var available_roles: Array[String] = ["Worker"]
+	if employee_level >= 2:
+		available_roles.append("Senior Worker")
+	if employee_level >= 3:
+		available_roles.append("Supervisor")
+	if employee_level >= 5:
+		available_roles.append("Manager")
+	var current_role := str(emp.get("role","Worker"))
+	var current_index := available_roles.find(current_role)
+	var next_role := available_roles[(current_index + 1) % available_roles.size()]
+	var ok := GameState.change_employee_role(index,next_role)
+	if ok:
+		status_label.text = GameState.get_text("Role changed to ","পদ পরিবর্তন হয়েছে: ") + next_role
+	else:
+		status_label.text = GameState.get_text("Not enough money or role unavailable","টাকা কম অথবা এই পদ এখনো পাওয়া যায়নি")
 	_refresh_ui()
 
 func _on_city_pressed() -> void:
