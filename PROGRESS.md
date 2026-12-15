@@ -183,3 +183,15 @@ The push should trigger both Godot project validation and Android debug APK buil
 - Automated baseline-performance assertion added to the employee rules test.
 - Commits: d59bd7a932dfd88196a43cd3613d289eb4ae90f9 (performance model), 7320d4233021dd6249074ad04c880750016256fc (roster display), fa1cf0a503d764c6a03f4bca58fea6451fb4a0a0 (test assertion).
 - Godot and Android validation for the newest commits is running; results must be checked before marking passed.
+
+
+## Release workflow repair — 2026-12-15 (latest)
+- The old standalone release workflows were being recognized by GitHub but created zero jobs. A minimal diagnostic workflow was added temporarily and passed, proving that GitHub Actions itself can parse and execute a workflow in this repository.
+- Replaced `.github/workflows/release.yml` with a single-job signed Release pipeline. The new run 49560354592 created a real job, successfully packaged and uploaded the Source ZIP, then stopped at the explicit signing-secret check.
+- Source artifact from run 49560354592: `Business-City-Tycoon-Source`, artifact ID 16889481781, 32,709 bytes. It contains the source at commit f164e91e5e840f99138a80c4e6be4644fbff6e65; it is not the latest commit after the small signing-alias hardening change.
+- The remaining Release blocker is now confirmed: the four private repository Actions secrets are not configured or are empty. Required names: `BCT_RELEASE_KEYSTORE_BASE64`, `BCT_RELEASE_KEYSTORE_PASSWORD`, `BCT_RELEASE_KEY_ALIAS`, and `BCT_RELEASE_KEY_PASSWORD`. The workflow intentionally does not expose or print their values.
+- Hardened the signing step to pass the key alias through an environment variable rather than interpolating it directly into a shell command. Commit: 12959de546ecd150ac09c858f80691e65fdaf374.
+- Removed the superseded broken `.github/workflows/android-release.yml` and the temporary diagnostic workflow after confirming the diagnostic passed. The maintained release pipeline is now `.github/workflows/release.yml`.
+- Godot project validation passed on commit f164e91e5e840f99138a80c4e6be4644fbff6e65 (run 49560354416). Workflow-only cleanup commits have fresh Godot checks running; inspect their final results.
+- Latest confirmed Android Debug APK remains from commit 4bfe5814145e1365af8eb05b704d6d305e055716: run 49559038070; Android export and APK signature verification passed. Artifact ID 16888790485. This is a Debug APK, not a signed Release APK, and has not been tested on a physical phone.
+- Current blockers before final delivery: configure the four signing secrets privately in GitHub Settings → Secrets and variables → Actions; rerun and verify the signed Release APK; then perform Android device gameplay/touch testing. The game remains an early playable prototype, not yet equivalent to the visual reference.
