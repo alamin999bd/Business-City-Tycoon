@@ -262,7 +262,7 @@ func _recalculate_income() -> void:
 					management_bonus += 0.05
 				elif str(emp.get("role","Worker")) == "Manager":
 					management_bonus += 0.12
-		var supply_chain_units := _get_supply_chain_units(int(item.get("city",0)))
+		var supply_chain_units := get_supply_chain_units(int(item.get("city",0)))
 		var supply_chain_bonus := minf(0.40,float(supply_chain_units) * 0.08)
 		gross += float(item.get("income",0.0)) * (staff_bonus + management_bonus) * (1.0 + supply_chain_bonus)
 	var salaries := 0.0
@@ -303,7 +303,7 @@ func load_game() -> void:
 	if typeof(parsed.get("employees",[])) == TYPE_ARRAY:
 		employees = parsed.get("employees",[])
 
-func _get_supply_chain_units(city_index: int) -> int:
+func get_supply_chain_units(city_index: int) -> int:
 	var farms := 0
 	var factories := 0
 	var supermarkets := 0
