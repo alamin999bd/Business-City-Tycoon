@@ -22,3 +22,5 @@ jobs:
         run: godot --headless --editor --path . --quit
       - name: Run project briefly
         run: timeout 20s godot --headless --path . --quit-after 5
+      - name: Test employee assignment and staff capacity rules
+        run: godot --headless --path . --script res://tests/game_state_rules_test.gd
