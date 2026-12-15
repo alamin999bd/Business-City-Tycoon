@@ -5,12 +5,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - "scripts/**"
-      - "scenes/**"
-      - "project.godot"
-      - "export_presets.cfg"
-      - ".github/workflows/release.yml"
 
 permissions:
   contents: read
