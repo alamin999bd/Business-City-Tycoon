@@ -7,6 +7,7 @@ var level_label: Label
 var employee_label: Label
 var status_label: Label
 var building_nodes: Array[Node3D] = []
+var autosave_elapsed: float = 0.0
 
 const BUSINESS_DATA := {
 	"Shop": {"cost": 2500.0, "income": 18.0, "color": Color(0.25, 0.72, 0.48)},
@@ -25,6 +26,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	GameState.money += GameState.total_income_per_second * delta
+	autosave_elapsed += delta
+	if autosave_elapsed >= 10.0:
+		autosave_elapsed = 0.0
+		GameState.save_game()
 	if Engine.get_process_frames() % 30 == 0:
 		_refresh_ui()
 
