@@ -90,3 +90,14 @@ Consolidated correction:
 Latest correction commit: e05cfd401979a11fa959c70a4e1564189f0440ef.
 New Android workflow run: 49544250288 (queued at last check). Godot project check: 49544250269 (in progress at last check).
 No APK has been verified yet. Continue from the latest run and inspect export, signature verification and artifact upload before declaring the Android build successful.
+
+
+## Android export follow-up — 2026-12-15
+Run 49544659271 failed at Export Android debug APK after SDK setup, Godot/template download, debug key creation and project import succeeded. Godot emitted only the generic Android preset configuration error in the captured CLI log; no specific validation reason was emitted.
+
+The CI export strategy has now been changed to use Godot Gradle export with the explicit android_source.zip from the downloaded matching Godot 4.3 export-template package. The workflow checks for android_debug.apk, android_release.apk, android_source.zip and version.txt before exporting. It enables Gradle export in the temporary CI preset and points gradle_build/android_source_template to the downloaded source ZIP. The repository's main export_presets.cfg remains unchanged by this temporary rewrite.
+
+Correction commit: de44fbe92be42bc0696348dd4af9bc0132dabd7e.
+New Android run: 49545107117 (queued at last check).
+Godot project check: 49545107118 (queued at last check).
+No APK has been verified yet. Inspect Gradle export, signature verification and artifact upload before declaring success.
