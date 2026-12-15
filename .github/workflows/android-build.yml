@@ -95,3 +95,5 @@ jobs:
           path: build/BusinessCityTycoon-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+# Re-trigger Android debug build after the previous run was deleted.
