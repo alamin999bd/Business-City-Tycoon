@@ -63,7 +63,7 @@ func get_business_data(id: String) -> Dictionary:
 
 func build_business(id: String, world_position: Vector2 = Vector2.ZERO) -> bool:
 	var data := get_business_data(id)
-	if data.is_empty():
+	if data.is_empty() or not _is_valid_build_position(world_position):
 		return false
 	var cost := float(data["cost"]) * pow(1.22, float(_count_businesses_of_type(id)))
 	if money < cost:
@@ -192,6 +192,20 @@ func fire_employee(index: int) -> bool:
 	_recalculate_income()
 	save_game()
 	economy_changed.emit()
+	return true
+
+func _is_valid_build_position(pos: Vector2) -> bool:
+	if absf(pos.x) > 14.0 or absf(pos.y) > 14.0:
+		return false
+	# Keep the central road corridors clear.
+	if absf(pos.x) < 1.0 or absf(pos.y) < 1.0:
+		return false
+	for item in businesses:
+		if int(item.get("city",0)) != current_city:
+			continue
+		var existing := Vector2(float(item.get("x",999.0)),float(item.get("z",999.0)))
+		if existing.distance_to(pos) < 1.8:
+			return false
 	return true
 
 func _count_businesses_of_type(id: String) -> int:
