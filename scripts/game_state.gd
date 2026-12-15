@@ -153,6 +153,29 @@ func train_employee(index: int) -> bool:
 	economy_changed.emit()
 	return true
 
+func change_employee_role(index: int, new_role: String) -> bool:
+	if index < 0 or index >= employees.size():
+		return false
+	var emp: Dictionary = employees[index]
+	var employee_level := int(emp.get("level",1))
+	var role_levels := {"Worker":1,"Senior Worker":2,"Supervisor":3,"Manager":5}
+	if not role_levels.has(new_role) or employee_level < int(role_levels[new_role]):
+		return false
+	var current_role := str(emp.get("role","Worker"))
+	if current_role == new_role:
+		return false
+	var role_rank := int(role_levels[new_role])
+	var cost := 450.0 * float(role_rank) * pow(1.12,float(employee_level-1))
+	if money < cost:
+		return false
+	money -= cost
+	emp["role"] = new_role
+	employees[index] = emp
+	_recalculate_income()
+	save_game()
+	economy_changed.emit()
+	return true
+
 func promote_employee(index: int) -> bool:
 	if index < 0 or index >= employees.size():
 		return false
