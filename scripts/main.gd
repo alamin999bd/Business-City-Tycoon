@@ -418,7 +418,11 @@ func _refresh_ui() -> void:
 	if not is_instance_valid(money_label):
 		return
 	money_label.text = GameState.get_text("Money: $","টাকা: $") + str(int(GameState.money))
-	income_label.text = GameState.get_text("Net income: $","নিট আয়: $") + str(snappedf(GameState.total_income_per_second,0.1)) + " / sec"
+	var chain_units := GameState.get_supply_chain_units(GameState.current_city)
+	var chain_text := ""
+	if chain_units > 0:
+		chain_text = GameState.get_text(" | Supply chains: "," | সরবরাহ চেইন: ") + str(chain_units) + " (+ " + str(chain_units * 8) + "%)"
+	income_label.text = GameState.get_text("Net income: $","নিট আয়: $") + str(snappedf(GameState.total_income_per_second,0.1)) + " / sec" + chain_text
 	level_label.text = GameState.get_text("Level: ","লেভেল: ") + str(GameState.level) + "  XP: " + str(int(GameState.experience))
 	employee_label.text = GameState.get_text("Employees: ","কর্মচারী: ") + str(GameState.employees.size())
 	var city: Dictionary = GameState.CITIES[GameState.current_city]
