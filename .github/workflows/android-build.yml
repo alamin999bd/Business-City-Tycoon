@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "scripts/**"
+      - "tests/**"
       - "scenes/**"
       - "project.godot"
       - "export_presets.cfg"
