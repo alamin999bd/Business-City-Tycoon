@@ -856,7 +856,7 @@ func _on_staff_roster_pressed() -> void:
 				var business: Dictionary = GameState.businesses[business_index]
 				var business_data := GameState.get_business_data(str(business.get("id","")))
 				assigned_text = GameState.get_text(str(business_data.get("en","Business")),str(business_data.get("bn","ব্যবসা")))
-			var details := str(emp.get("name","Employee")) + " | " + _get_employee_role_text(str(emp.get("role","Worker"))) + " | Lv " + str(emp.get("level",1)) + " | Skill " + str(emp.get("skill",1)) + " | $" + str(snappedf(float(emp.get("salary",0.0)),0.1)) + "/s | " + assigned_text
+			var details := str(emp.get("name","Employee")) + " | " + _get_employee_role_text(str(emp.get("role","Worker"))) + " | Lv " + str(emp.get("level",1)) + " | Skill " + str(emp.get("skill",1)) + " | Perf " + str(emp.get("performance",50)) + "% | $" + str(snappedf(float(emp.get("salary",0.0)),0.1)) + "/s | " + assigned_text
 			var employee_button := Button.new()
 			employee_button.text = details
 			employee_button.custom_minimum_size = Vector2(360,54)
