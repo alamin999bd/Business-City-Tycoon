@@ -163,3 +163,12 @@ The push should trigger both Godot project validation and Android debug APK buil
 - Restored the previously validated Android debug workflow after an attempted Release-job insertion produced a zero-job workflow failure. The standalone release workflows currently fail before creating jobs; signed Release APK is not yet available.
 - Latest project validation and Android Debug APK build for the current commit 9ff502f99c1911dd8f8ec9ac83655e32150494e0 are still running. Verify their final results before marking this commit validated.
 - Physical Android gameplay/touch testing remains outstanding. No Release APK should be described as complete until signing secrets are configured and the signed artifact is verified.
+
+
+## Staff capacity and dedicated manager controls — 2026-12-15
+- Added per-business employee capacity: base capacity is 3 staff at level 1, increases with each business level, and is capped at 12.
+- A business can have only one assigned Manager. The same employee cannot be assigned twice to the same business.
+- Assignment now checks capacity before moving an employee, preserving the old assignment when the target business is full.
+- Mobile UI feedback now reports current staff/capacity and explains full-capacity or existing-manager cases.
+- Commits: 5b584fba346a68d3cf6183bd249c5b458cfe4f87 (GameState rules), e645869b34ccdbed16d83b7133cd2d547f3a5c51 (UI feedback).
+- Validation for these latest commits is pending; trigger and inspect Godot import plus Android Debug APK build before marking them passed.
