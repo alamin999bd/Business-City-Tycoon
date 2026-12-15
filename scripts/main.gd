@@ -40,23 +40,36 @@ func _process(delta: float) -> void:
 	if Engine.get_process_frames() % 20 == 0:
 		_refresh_ui()
 
+
 func _setup_world() -> void:
 	world_camera = Camera3D.new()
 	world_camera.current = true
 	add_child(world_camera)
 	_update_camera()
 	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-55,-35,0)
-	light.light_energy = 1.2
+	light.rotation_degrees = Vector3(-52,-32,0)
+	light.light_energy = 1.45
 	add_child(light)
+	var environment := WorldEnvironment.new()
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.72,0.82,0.94)
+	env.ambient_light_energy = 0.65
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.environment = env
+	add_child(environment)
+
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(32,32)
 	ground.mesh = plane
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.20,0.34,0.27)
+	mat.albedo_color = Color(0.34,0.57,0.34)
+	mat.roughness = 1.0
 	ground.material_override = mat
 	add_child(ground)
+
 	var floor_body := StaticBody3D.new()
 	floor_body.position = Vector3(0,-0.1,0)
 	var floor_shape := CollisionShape3D.new()
@@ -65,13 +78,25 @@ func _setup_world() -> void:
 	floor_shape.shape = floor_box
 	floor_body.add_child(floor_shape)
 	add_child(floor_body)
-	for i in range(-7,8):
-		_add_box(Vector3(float(i)*2.0,0.03,0),Vector3(1.92,0.06,0.58),Color(0.22,0.24,0.27))
-		_add_box(Vector3(0,0.031,float(i)*2.0),Vector3(0.58,0.06,1.92),Color(0.22,0.24,0.27))
-	_add_box(Vector3(0,0.05,0),Vector3(1.4,0.1,1.4),Color(0.34,0.48,0.32))
+
+	# Broad paved avenues with raised sidewalks, rather than thin isolated road tiles.
+	_add_box(Vector3(0,0.015,0),Vector3(32,0.10,2.0),Color(0.23,0.27,0.31))
+	_add_box(Vector3(0,0.016,0),Vector3(2.0,0.105,32),Color(0.23,0.27,0.31))
+	for side_offset in [-1.22,1.22]:
+		_add_box(Vector3(0,0.07,side_offset),Vector3(32,0.12,0.36),Color(0.72,0.73,0.68))
+		_add_box(Vector3(side_offset,0.071,0),Vector3(0.36,0.12,32),Color(0.72,0.73,0.68))
+	# Dashed center lines and crosswalk markings.
+	for lane in range(-14,15,3):
+		_add_box(Vector3(float(lane),0.078,0),Vector3(1.25,0.025,0.075),Color(0.96,0.88,0.57))
+		_add_box(Vector3(0,0.079,float(lane)),Vector3(0.075,0.025,1.25),Color(0.96,0.88,0.57))
+	for stripe in range(-3,4):
+		_add_box(Vector3(float(stripe)*0.24,0.09,1.52),Vector3(0.12,0.025,0.62),Color(0.96,0.96,0.91))
+		_add_box(Vector3(1.52,0.09,float(stripe)*0.24),Vector3(0.62,0.025,0.12),Color(0.96,0.96,0.91))
+	# Green pocket parks in the four city blocks.
+	for park_x in [-7.0,7.0]:
+		for park_z in [-7.0,7.0]:
+			_add_box(Vector3(park_x,0.045,park_z),Vector3(4.2,0.08,4.2),Color(0.29,0.52,0.30))
 	_create_city_decorations()
-
-
 
 func _create_city_decorations() -> void:
 	for node in decoration_nodes:
@@ -149,24 +174,46 @@ func _create_street_light(pos: Vector3) -> void:
 	lamp.material_override = glow
 	root.add_child(lamp)
 
-func _create_building(pos: Vector3, height: float, tint: Color, building_level: int) -> Node3D:
+
+func _create_building(pos: Vector3, height: float, tint: Color, building_level: int, business_id: String = "shop") -> Node3D:
 	var root := Node3D.new()
 	root.position = pos
 	add_child(root)
-	_add_child_box(root,Vector3(0,height/2.0,0),Vector3(1.35,height,1.35),tint)
-	var roof_color := tint.darkened(0.28)
-	_add_child_box(root,Vector3(0,height+0.08,0),Vector3(1.48,0.16,1.48),roof_color)
-	var window_material := Color(0.68,0.86,0.94)
-	var floors := maxi(1,int(height/0.65))
-	for floor_index in range(floors):
-		var y := 0.35 + float(floor_index)*0.62
-		if y < height-0.12:
+	var base_color := tint.darkened(0.18)
+	_add_child_box(root,Vector3(0,0.12,0),Vector3(1.58,0.24,1.58),Color(0.24,0.27,0.29))
+	_add_child_box(root,Vector3(0,height/2.0+0.12,0),Vector3(1.38,height,1.38),tint)
+	var roof_color := tint.darkened(0.30)
+	_add_child_box(root,Vector3(0,height+0.20,0),Vector3(1.52,0.16,1.52),roof_color)
+	var window_material := StandardMaterial3D.new()
+	window_material.albedo_color = Color(0.48,0.78,0.91)
+	window_material.metallic = 0.12
+	window_material.roughness = 0.18
+	for floor_index in range(maxi(1,int(height/0.62))):
+		var y := 0.42 + float(floor_index)*0.62
+		if y < height:
 			for side_index in range(2):
 				var x := -0.34 + float(side_index)*0.68
-				_add_child_box(root,Vector3(x,y,-0.685),Vector3(0.25,0.30,0.035),window_material)
-				_add_child_box(root,Vector3(0.685,y,x),Vector3(0.035,0.30,0.25),window_material)
+				_add_child_box(root,Vector3(x,y,0.705),Vector3(0.25,0.30,0.035),Color(0.48,0.78,0.91))
+				_add_child_box(root,Vector3(0.705,y,x),Vector3(0.035,0.30,0.25),Color(0.48,0.78,0.91))
+	# A visible shopfront, entrance and business sign make each plot read as a real venue.
+	var sign_color := Color(0.96,0.66,0.20)
+	match business_id:
+		"cafe", "restaurant", "hotel":
+			sign_color = Color(0.91,0.36,0.24)
+		"office", "bank", "university", "tech_campus":
+			sign_color = Color(0.20,0.53,0.82)
+		"hospital", "pharmacy":
+			sign_color = Color(0.20,0.70,0.63)
+		"farm", "supermarket":
+			sign_color = Color(0.28,0.67,0.36)
+	_add_child_box(root,Vector3(-0.30,0.48,0.714),Vector3(0.58,0.62,0.045),Color(0.20,0.34,0.42))
+	_add_child_box(root,Vector3(0.34,0.53,0.72),Vector3(0.42,0.70,0.05),Color(0.68,0.86,0.91))
+	_add_child_box(root,Vector3(0,height*0.72,0.76),Vector3(1.42,0.20,0.28),sign_color)
+	_add_child_box(root,Vector3(0,height*0.72+0.16,0.76),Vector3(1.50,0.07,0.32),Color(0.96,0.91,0.76))
 	if building_level >= 3:
-		_add_child_box(root,Vector3(0,height+0.28,0),Vector3(0.55,0.24,0.55),roof_color.lightened(0.12))
+		_add_child_box(root,Vector3(0,height+0.40,0),Vector3(0.62,0.24,0.62),roof_color.lightened(0.18))
+	if building_level >= 5:
+		_add_child_box(root,Vector3(0,height+0.57,0),Vector3(0.20,0.16,0.20),Color(0.92,0.79,0.36))
 	return root
 
 func _add_child_box(parent: Node3D, pos: Vector3, dimensions: Vector3, tint: Color) -> MeshInstance3D:
@@ -219,7 +266,7 @@ func _refresh_city() -> void:
 		var z := float(item.get("z",-5.0 + float(local_index / 6) * 2.7))
 		var height := 0.9 + float(item.get("level",1))*0.32
 		var tint: Color = data.get("color",Color(0.4,0.6,0.8))
-		var building := _create_building(Vector3(x,0,z),height,tint,int(item.get("level",1)))
+		var building := _create_building(Vector3(x,0,z),height,tint,int(item.get("level",1)),str(item.get("id","shop")))
 		building_nodes.append(building)
 	_refresh_business_buttons()
 
