@@ -121,18 +121,38 @@ func hire_employee() -> bool:
 	economy_changed.emit()
 	return true
 
+func get_business_staff_capacity(business_index: int) -> int:
+	if business_index < 0 or business_index >= businesses.size():
+		return 0
+	var item: Dictionary = businesses[business_index]
+	return mini(12, 2 + int(item.get("level", 1)))
+
 func assign_employee(employee_index: int, business_index: int) -> bool:
 	if employee_index < 0 or employee_index >= employees.size():
 		return false
 	if business_index < 0 or business_index >= businesses.size():
 		return false
 	var emp: Dictionary = employees[employee_index]
-	var old_business := int(emp.get("business",-1))
+	var old_business := int(emp.get("business", -1))
+	if old_business == business_index:
+		return false
+	var target: Dictionary = businesses[business_index]
+	var target_staff := int(target.get("staff", 0))
+	if target_staff >= get_business_staff_capacity(business_index):
+		return false
+	# A business can have only one Manager. Other qualified staff can still be assigned.
+	if str(emp.get("role", "Worker")) == "Manager":
+		for other_index in range(employees.size()):
+			if other_index == employee_index:
+				continue
+			var other: Dictionary = employees[other_index]
+			if int(other.get("business", -1)) == business_index and str(other.get("role", "Worker")) == "Manager":
+				return false
 	if old_business >= 0 and old_business < businesses.size():
-		businesses[old_business]["staff"] = maxi(0,int(businesses[old_business].get("staff",0))-1)
+		businesses[old_business]["staff"] = maxi(0, int(businesses[old_business].get("staff", 0)) - 1)
 	emp["business"] = business_index
 	employees[employee_index] = emp
-	businesses[business_index]["staff"] = int(businesses[business_index].get("staff",0))+1
+	businesses[business_index]["staff"] = int(businesses[business_index].get("staff", 0)) + 1
 	_recalculate_income()
 	save_game()
 	economy_changed.emit()
