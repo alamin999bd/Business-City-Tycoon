@@ -32,6 +32,7 @@ var level: int = 1
 var experience: float = 0.0
 var total_income_per_second: float = 0.0
 var current_city: int = 0
+var highest_unlocked_city: int = 0
 var language: String = "en"
 var last_saved_unix: int = 0
 var businesses: Array = []
@@ -154,13 +155,14 @@ func promote_employee(index: int) -> bool:
 	return true
 
 func unlock_next_city() -> bool:
-	var next_city := current_city + 1
+	var next_city := highest_unlocked_city + 1
 	if next_city >= CITIES.size():
 		return false
 	var city: Dictionary = CITIES[next_city]
 	if level < int(city["unlock_level"]) or money < float(city["cost"]):
 		return false
 	money -= float(city["cost"])
+	highest_unlocked_city = next_city
 	current_city = next_city
 	city_changed.emit()
 	save_game()
@@ -170,7 +172,7 @@ func unlock_next_city() -> bool:
 func switch_city(city_index: int) -> bool:
 	if city_index < 0 or city_index >= CITIES.size():
 		return false
-	if city_index > current_city:
+	if city_index > highest_unlocked_city:
 		return false
 	current_city = city_index
 	city_changed.emit()
@@ -222,7 +224,7 @@ func _check_level() -> void:
 
 func save_game() -> void:
 	last_saved_unix = int(Time.get_unix_time_from_system())
-	var data := {"money":money,"level":level,"experience":experience,"current_city":current_city,"language":language,"last_saved_unix":last_saved_unix,"businesses":businesses,"employees":employees}
+	var data := {"money":money,"level":level,"experience":experience,"current_city":current_city,"highest_unlocked_city":highest_unlocked_city,"language":language,"last_saved_unix":last_saved_unix,"businesses":businesses,"employees":employees}
 	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(data))
@@ -240,6 +242,7 @@ func load_game() -> void:
 	level = int(parsed.get("level",level))
 	experience = float(parsed.get("experience",experience))
 	current_city = clampi(int(parsed.get("current_city",current_city)),0,CITIES.size()-1)
+	highest_unlocked_city = clampi(int(parsed.get("highest_unlocked_city",current_city)),current_city,CITIES.size()-1)
 	language = str(parsed.get("language",language))
 	last_saved_unix = int(parsed.get("last_saved_unix",0))
 	if typeof(parsed.get("businesses",[])) == TYPE_ARRAY:
