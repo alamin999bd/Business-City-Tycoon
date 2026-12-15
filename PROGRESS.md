@@ -21,7 +21,7 @@
 - [x] JSON local save, periodic autosave and capped offline earnings
 - [x] Tap-to-place buildings with saved grid coordinates
 - [x] Select owned businesses for upgrades and staff assignment
-- [x] Revisit previously unlocked cities
+- [x] Revisit previously unlocked cities without paying again to unlock already-open cities
 - [x] Employee selection and dismissal controls
 - [x] Employee skill bonus applied to assigned business income
 - [x] GitHub Actions Godot import/headless-run validation workflow
@@ -40,4 +40,4 @@
 - [ ] Source ZIP and final release package
 
 ## Current status
-This is an early prototype, not a complete game. No APK has been built or tested on a phone. Do not mark a test complete until its result is verified.
+This is an early prototype, not a complete game. No APK has been built or tested on a phone. The current workflow validates project import and a short headless run; it does not yet perform full interactive gameplay tests or Android export. Do not mark a test complete until its result is verified.
