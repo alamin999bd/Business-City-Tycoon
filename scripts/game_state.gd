@@ -329,6 +329,45 @@ func load_game() -> void:
 		businesses = parsed.get("businesses",[])
 	if typeof(parsed.get("employees",[])) == TYPE_ARRAY:
 		employees = parsed.get("employees",[])
+	_normalize_loaded_game_data()
+
+func _normalize_loaded_game_data() -> void:
+	var clean_businesses: Array = []
+	for raw_business in businesses:
+		if typeof(raw_business) != TYPE_DICTIONARY:
+			continue
+		var item: Dictionary = raw_business
+		if get_business_data(str(item.get("id",""))).is_empty():
+			continue
+		item["level"] = maxi(1,int(item.get("level",1)))
+		item["income"] = maxf(0.0,float(item.get("income",0.0)))
+		item["city"] = clampi(int(item.get("city",0)),0,CITIES.size()-1)
+		item["staff"] = 0
+		clean_businesses.append(item)
+	businesses = clean_businesses
+
+	var clean_employees: Array = []
+	for raw_employee in employees:
+		if typeof(raw_employee) != TYPE_DICTIONARY:
+			continue
+		var emp: Dictionary = raw_employee
+		var assigned := int(emp.get("business",-1))
+		if assigned < 0 or assigned >= businesses.size():
+			assigned = -1
+		emp["business"] = assigned
+		emp["level"] = maxi(1,int(emp.get("level",1)))
+		emp["skill"] = maxi(1,int(emp.get("skill",1)))
+		emp["salary"] = maxf(0.0,float(emp.get("salary",8.0)))
+		if not ["Worker","Senior Worker","Supervisor","Manager"].has(str(emp.get("role","Worker"))):
+			emp["role"] = "Worker"
+		clean_employees.append(emp)
+	employees = clean_employees
+
+	for emp in employees:
+		var assigned := int(emp.get("business",-1))
+		if assigned >= 0 and assigned < businesses.size():
+			businesses[assigned]["staff"] = int(businesses[assigned].get("staff",0)) + 1
+	selected_employee = 0 if employees.is_empty() else clampi(selected_employee,0,employees.size()-1)
 
 func get_supply_chain_units(city_index: int) -> int:
 	var farms := 0
