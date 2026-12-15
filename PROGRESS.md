@@ -44,10 +44,10 @@
 - [x] Add bilingual city overview popup with locked/unlocked states and direct switching
 - [x] Farm → Factory → Supermarket supply-chain income bonus (8% per complete set, capped at 40%) with HUD indicator
 - [ ] Traffic and advanced city ambience
-- [ ] Validate expanded business catalogue, city overview and supply-chain economy (latest commits pending CI)
+- [x] Godot import and brief headless run passed after expanded business catalogue, city overview and supply-chain economy (workflow run 49512541323)
 - [ ] Android export preset, SDK/JDK and signed Release APK
 - [ ] Device testing on Samsung Galaxy M12 / Android 13
 - [ ] Source ZIP and final release package
 
 ## Current status
-This is an early prototype, not a complete game. The camera/building/plot changes passed Godot import and brief headless-run validation (workflow run 21). City trees and street lights passed Godot import and brief headless-run validation (workflow run 49512109390). Employee career-role and management-bonus changes are committed; Godot import and brief run steps completed successfully, final job completion was still pending at last check. The expanded 24-type business catalogue and bilingual city overview popup are committed; latest CI validation is pending. Farm/factory/supermarket supply-chain synergy and its HUD indicator are also committed; validation pending. No APK has been built or tested on a phone. The current workflow validates project import and a short headless run; it does not yet perform full interactive gameplay tests or Android export. Do not mark a test complete until its result is verified.
+This is an early prototype, not a complete game. The camera/building/plot changes passed Godot import and brief headless-run validation (workflow run 21). City trees and street lights passed Godot import and brief headless-run validation (workflow run 49512109390). Employee career-role and management-bonus changes are committed; Godot import and brief run steps completed successfully, final job completion was still pending at last check. The expanded 24-type business catalogue, bilingual city overview popup, and farm/factory/supermarket supply-chain bonus with HUD indicator passed Godot import and brief headless-run validation (workflow run 49512541323). No APK has been built or tested on a phone. The current workflow validates project import and a short headless run; it does not yet perform full interactive gameplay tests or Android export. Do not mark a test complete until its result is verified.
