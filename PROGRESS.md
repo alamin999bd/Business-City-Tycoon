@@ -101,3 +101,9 @@ Correction commit: de44fbe92be42bc0696348dd4af9bc0132dabd7e.
 New Android run: 49545107117 (queued at last check).
 Godot project check: 49545107118 (queued at last check).
 No APK has been verified yet. Inspect Gradle export, signature verification and artifact upload before declaring success.
+
+
+## Android build-template failure correction — 2026-12-15
+Screenshot from run 49545491899 showed the explicit error: 'Android build template not installed in the project.' The previous CI workflow incorrectly enabled Gradle export, which requires a project-local Android Gradle build template under android/build. The CI had downloaded the global export templates but had not installed the project-local Gradle template. Rather than repeat the previously hanging template-install command, CI now uses Godot's standard prebuilt Android APK template path: Gradle export is disabled in the temporary CI copy of export_presets.cfg, Gradle-only min_sdk/target_sdk and android_source_template overrides are removed, and the generated debug keystore path/alias/password are written into the temporary preset. The repo's committed export_presets.cfg is not modified. The workflow asserts the Android preset exists and that standard APK export is selected before exporting.
+Correction commit: 7ca443df75dde8e28b9903e5523f1629e0210021.
+Await the new Android run, then inspect export, APK signature verification and artifact upload. No APK has yet been confirmed.
