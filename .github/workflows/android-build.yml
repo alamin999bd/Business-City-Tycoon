@@ -76,9 +76,11 @@ jobs:
         timeout-minutes: 30
         run: |
           set -euxo pipefail
-          # Use Godot's standard Android export template in headless CI.
-          # Min/Target SDK overrides are Gradle-only settings, so remove them
-          # from this temporary runner copy when Gradle export is disabled.
+          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.3.stable"
+          test -s "$TEMPLATE_DIR/android_debug.apk"
+          test -s "$TEMPLATE_DIR/android_release.apk"
+          test -s "$TEMPLATE_DIR/android_source.zip"
+          test -s "$TEMPLATE_DIR/version.txt"
           python3 - <<'PY'
           from pathlib import Path
           path = Path("export_presets.cfg")
@@ -86,18 +88,12 @@ jobs:
           updated = []
           for line in lines:
               if line.startswith("gradle_build/use_gradle_build="):
-                  updated.append("gradle_build/use_gradle_build=false")
-              elif line.startswith("gradle_build/min_sdk=") or line.startswith("gradle_build/target_sdk="):
-                  continue
-              elif line.startswith("keystore/debug="):
-                  updated.append('keystore/debug="' + __import__("os").environ["GODOT_ANDROID_KEYSTORE_DEBUG_PATH"] + '"')
-              elif line.startswith("keystore/debug_user="):
-                  updated.append('keystore/debug_user="' + __import__("os").environ["GODOT_ANDROID_KEYSTORE_DEBUG_USER"] + '"')
-              elif line.startswith("keystore/debug_password="):
-                  updated.append('keystore/debug_password="' + __import__("os").environ["GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD"] + '"')
+                  updated.append("gradle_build/use_gradle_build=true")
+              elif line.startswith("gradle_build/android_source_template="):
+                  updated.append('gradle_build/android_source_template="' + str(Path.home() / ".local/share/godot/export_templates/4.3.stable/android_source.zip") + '"')
               else:
                   updated.append(line)
-          path.write_text("\n".join(updated) + "\n")
+          path.write_text("\\n".join(updated) + "\\n")
           PY
           mkdir -p build
           "$GODOT_BIN" --headless --path . --verbose --export-debug "Android" build/BusinessCityTycoon-debug.apk
