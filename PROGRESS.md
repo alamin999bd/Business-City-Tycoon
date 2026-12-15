@@ -134,3 +134,11 @@ The push should trigger both Godot project validation and Android debug APK buil
 - Commit f258d8ab00a04903b384dda4c8deeb18c0e28cc3 adds wider paved avenues, sidewalks, lane markings, crosswalks, pocket parks and more distinct storefront details/signage for different business categories.
 - Godot validation run 49553720057 is in progress; Android debug build run 49553720334 is queued. Do not treat either as passed until their final results are checked.
 - This is an incremental visual improvement, not yet equivalent to the reference game. Still needed: more detailed unique building models/interiors, animated citizens and vehicles, richer city activity, polished onboarding/tutorial, complete employee/manager controls, and actual device gameplay testing.
+
+## City ambience validation — 2026-12-15
+- Commit 0c741368fe27f9df25cf341b0dd0dc3182ef5f4a adds 10 low-poly animated pedestrians and 4 moving cars to the central avenues. This is simple looping ambient movement, not full pedestrian/vehicle pathfinding.
+- Godot validation run 49554480584 passed: project import and brief headless run succeeded.
+- Android debug build run 49554480894 passed: Android export, APK signature verification and artifact upload all succeeded.
+- Debug APK artifact ID: 16886020970 (23,932,759 bytes; expires 2026-12-29). It is debug-signed and has not been tested on a physical phone.
+- Release workflow run 49554476692 failed before creating any jobs (jobs endpoint returned total_count=0). The workflow YAML is present on main; investigate the GitHub Actions workflow configuration/validation separately. Do not treat the signed Release APK or source ZIP as available yet.
+- Remaining gameplay work includes direct employee role/manager assignment controls, deeper gameplay testing, visual polish and Android device testing.
