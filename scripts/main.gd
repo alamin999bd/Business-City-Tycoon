@@ -383,7 +383,7 @@ func _on_next_employee_pressed() -> void:
 		return
 	GameState.selected_employee = (GameState.selected_employee + 1) % GameState.employees.size()
 	var emp: Dictionary = GameState.employees[GameState.selected_employee]
-	status_label.text = str(emp.get("name","Employee")) + " | Lv " + str(emp.get("level",1)) + " | Skill " + str(emp.get("skill",1))
+	status_label.text = str(emp.get("name","Employee")) + " | " + str(emp.get("role","Worker")) + " | Lv " + str(emp.get("level",1)) + " | Skill " + str(emp.get("skill",1))
 
 func _on_fire_employee_pressed() -> void:
 	if GameState.employees.is_empty():
