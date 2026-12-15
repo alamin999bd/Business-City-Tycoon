@@ -122,3 +122,123 @@ jobs:
           retention-days: 14
 
 # Re-trigger Android debug build after the previous run was deleted.
+
+  source-package:
+    name: Package clean source ZIP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create source archive
+        run: |
+          mkdir -p dist
+          git archive --format=zip --output=dist/Business-City-Tycoon-Source.zip HEAD
+          test -s dist/Business-City-Tycoon-Source.zip
+          unzip -t dist/Business-City-Tycoon-Source.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Business-City-Tycoon-Source
+          path: dist/Business-City-Tycoon-Source.zip
+          if-no-files-found: error
+          retention-days: 90
+
+  android-release:
+    name: Build signed Android Release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/release.keystore
+      GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.BCT_RELEASE_KEY_ALIAS }}
+      GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.BCT_RELEASE_KEY_PASSWORD }}
+    steps:
+      - name: Check release signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.BCT_RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.BCT_RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.BCT_RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.BCT_RELEASE_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "::error::Missing BCT_RELEASE_KEYSTORE_BASE64"; exit 1; }
+          test -n "$KEYSTORE_PASSWORD" || { echo "::error::Missing BCT_RELEASE_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "::error::Missing BCT_RELEASE_KEY_ALIAS"; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "::error::Missing BCT_RELEASE_KEY_PASSWORD"; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v4
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "build-tools;34.0.0" "platforms;android-34" "ndk;23.2.8568313" "cmake;3.10.2.4988404"
+      - name: Install Godot and Android export templates
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/4.3.stable"
+          curl -L --fail --retry 3 -o "$RUNNER_TEMP/godot/godot.zip" "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot" -maxdepth 2 -type f -name 'Godot_v4.3-stable_linux.x86_64' | head -n 1)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          curl -L --fail --retry 3 -o "$RUNNER_TEMP/godot/templates.tpz" "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz"
+          mkdir -p "$RUNNER_TEMP/godot/templates"
+          unzip -q "$RUNNER_TEMP/godot/templates.tpz" -d "$RUNNER_TEMP/godot/templates"
+          cp -a "$RUNNER_TEMP/godot/templates/templates/." "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          EOF
+          "$GODOT_BIN" --version
+      - name: Restore private release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.BCT_RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.BCT_RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
+          test -s "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
+          keytool -list -keystore "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH" -storepass "$KEYSTORE_PASSWORD" -alias "$GODOT_ANDROID_KEYSTORE_RELEASE_USER"
+      - name: Import Godot project
+        run: "$GODOT_BIN" --headless --editor --path . --quit
+      - name: Configure and export signed Release APK
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          path = Path("export_presets.cfg")
+          lines = path.read_text().splitlines()
+          updated = []
+          for line in lines:
+              if line.startswith("gradle_build/use_gradle_build="):
+                  updated.append("gradle_build/use_gradle_build=false")
+              elif line.startswith("gradle_build/min_sdk=") or line.startswith("gradle_build/target_sdk=") or line.startswith("gradle_build/android_source_template="):
+                  continue
+              elif line.startswith("keystore/release="):
+                  updated.append('keystore/release="' + os.environ["GODOT_ANDROID_KEYSTORE_RELEASE_PATH"] + '"')
+              elif line.startswith("keystore/release_user="):
+                  updated.append('keystore/release_user="' + os.environ["GODOT_ANDROID_KEYSTORE_RELEASE_USER"] + '"')
+              elif line.startswith("keystore/release_password="):
+                  updated.append('keystore/release_password="' + os.environ["GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD"] + '"')
+              else:
+                  updated.append(line)
+          path.write_text("\n".join(updated) + "\n")
+          assert 'gradle_build/use_gradle_build=false' in path.read_text()
+          assert 'keystore/release="' in path.read_text()
+          PY
+          mkdir -p dist
+          "$GODOT_BIN" --headless --path . --verbose --export-release "Android" dist/BusinessCityTycoon-release.apk
+          test -s dist/BusinessCityTycoon-release.apk
+      - name: Verify Release APK signature
+        run: "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose dist/BusinessCityTycoon-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Business-City-Tycoon-Signed-Release-APK
+          path: dist/BusinessCityTycoon-release.apk
+          if-no-files-found: error
+          retention-days: 90
