@@ -50,10 +50,18 @@
 - [x] Fixed invalid YAML quoting that caused Android workflow runs to fail before creating any jobs
 - [x] Enabled Gradle export in Android preset to support Min SDK and Target SDK settings
 - [x] Godot import and brief headless run passed on latest validation workflow run 49514485520
-- [ ] First Android debug APK export and artifact verification (latest failure was missing per-project Android Gradle build template; workflow now runs Godot's documented template-install command during export)
+- [ ] First Android debug APK export and artifact verification (latest failure: Godot's headless `--install-android-build-template` step timed out after 8 minutes; workflow changed to use the standard Android export template and skip the hanging custom Gradle-template install)
 - [ ] Dedicated private release keystore and signed Release APK
 - [ ] Device testing on Android 13 phone
 - [ ] Source ZIP and final release package
 
 ## Current status
 This remains an early prototype, not a complete game. Godot import and a brief headless run passed in workflow run 49514485520. The Android build pipeline now successfully completes SDK setup, downloads Godot 4.3 and matching export templates, creates a temporary debug key, and imports the project. The first Gradle-based APK export then failed because the per-project Android build template was not installed. This was diagnosed from the export log and corrected in commit 18cbc241373e4ec91c1dd41cef2b66236c557769 by invoking Godot's documented `--install-android-build-template` option alongside the Android export command. The new Android workflow run must still confirm template installation, APK export, signature verification and artifact upload. No APK has yet been verified or tested on a phone. The current validation workflow checks project import and a short headless run; it does not perform full interactive gameplay testing.
+
+
+## Android build recovery update — 2026-12-15
+- Latest failed Android run: 49536749445.
+- Exact failure from job log: the "Install Godot Android build template" step timed out after 8 minutes; Android SDK setup, Godot/template downloads, debug-key creation and project import all succeeded.
+- Fix committed in 73283f82c8e9442451b69c5be58e8468dc29952d: remove the hanging template-install command, switch the CI export to Godot's standard Android template by setting `gradle_build/use_gradle_build=false` for the CI export, and bound APK export to 30 minutes.
+- New Android run 49541164511 was confirmed in progress; at the last check it was setting up Android SDK. APK export, signature verification and artifact upload remain unverified.
+- The repository's normal export preset is unchanged; the CI job applies the standard-template setting only in its runner workspace.
