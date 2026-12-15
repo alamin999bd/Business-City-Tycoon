@@ -279,6 +279,9 @@ func _setup_ui() -> void:
 	var row4 := HBoxContainer.new()
 	actions.add_child(row4)
 	_add_action_button(row4,"City overview","Cities",_on_city_overview_pressed)
+	var row5 := HBoxContainer.new()
+	actions.add_child(row5)
+	_add_action_button(row5,"Staff roster","Staff",_on_staff_roster_pressed)
 	status_label = Label.new()
 	status_label.position = Vector2(430,18)
 	status_label.add_theme_font_size_override("font_size",20)
@@ -527,4 +530,47 @@ func _on_city_overview_select(city_index: int, popup: PopupPanel) -> void:
 		_refresh_city()
 		_refresh_ui()
 		status_label.text = GameState.get_text("City changed","শহর পরিবর্তন হয়েছে")
+	popup.queue_free()
+
+func _on_staff_roster_pressed() -> void:
+	var popup := PopupPanel.new()
+	var panel := VBoxContainer.new()
+	panel.add_theme_constant_override("separation",8)
+	popup.add_child(panel)
+	var heading := Label.new()
+	heading.text = GameState.get_text("EMPLOYEE ROSTER","কর্মচারী তালিকা")
+	panel.add_child(heading)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(380,360)
+	panel.add_child(scroll)
+	var roster := VBoxContainer.new()
+	roster.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(roster)
+	if GameState.employees.is_empty():
+		var empty_label := Label.new()
+		empty_label.text = GameState.get_text("No employees hired yet","এখনো কোনো কর্মচারী নিয়োগ করা হয়নি")
+		roster.add_child(empty_label)
+	else:
+		for employee_index in range(GameState.employees.size()):
+			var emp: Dictionary = GameState.employees[employee_index]
+			var assigned_text := GameState.get_text("Unassigned","দায়িত্ব নেই")
+			var business_index := int(emp.get("business",-1))
+			if business_index >= 0 and business_index < GameState.businesses.size():
+				var business: Dictionary = GameState.businesses[business_index]
+				var business_data := GameState.get_business_data(str(business.get("id","")))
+				assigned_text = GameState.get_text(str(business_data.get("en","Business")),str(business_data.get("bn","ব্যবসা")))
+			var details := str(emp.get("name","Employee")) + " | " + str(emp.get("role","Worker")) + " | Lv " + str(emp.get("level",1)) + " | Skill " + str(emp.get("skill",1)) + " | $" + str(snappedf(float(emp.get("salary",0.0)),0.1)) + "/s | " + assigned_text
+			var employee_button := Button.new()
+			employee_button.text = details
+			employee_button.custom_minimum_size = Vector2(360,54)
+			employee_button.pressed.connect(_on_staff_roster_select.bind(employee_index,popup))
+			roster.add_child(employee_button)
+	ui_layer.add_child(popup)
+	popup.popup_centered(Vector2i(430,480))
+
+func _on_staff_roster_select(employee_index: int, popup: PopupPanel) -> void:
+	if employee_index >= 0 and employee_index < GameState.employees.size():
+		GameState.selected_employee = employee_index
+		var emp: Dictionary = GameState.employees[employee_index]
+		status_label.text = str(emp.get("name","Employee")) + " | " + str(emp.get("role","Worker")) + " | Lv " + str(emp.get("level",1)) + " | Skill " + str(emp.get("skill",1))
 	popup.queue_free()
