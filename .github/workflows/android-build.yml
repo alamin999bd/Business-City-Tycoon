@@ -91,7 +91,7 @@ jobs:
                   continue
               else:
                   updated.append(line)
-          path.write_text("\\n".join(updated) + "\\n")
+          path.write_text("\n".join(updated) + "\n")
           PY
           mkdir -p build
           "$GODOT_BIN" --headless --path . --verbose --export-debug "Android" build/BusinessCityTycoon-debug.apk
