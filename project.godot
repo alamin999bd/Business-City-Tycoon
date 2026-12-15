@@ -1,10 +1,13 @@
 ; Engine configuration file.
-; Business City Tycoon - initial Godot 4 project.
+; Business City Tycoon - Godot 4 project.
 config_version=5
 
 [application]
 config/name="Business City Tycoon"
 run/main_scene="res://scenes/main.tscn"
+
+[autoload]
+GameState="*res://scripts/game_state.gd"
 
 [display]
 window/size/viewport_width=1280
