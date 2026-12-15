@@ -12,6 +12,12 @@ var building_nodes: Array = []
 var autosave_elapsed: float = 0.0
 var selected_business: int = -1
 var selected_build_id: String = ""
+var world_camera: Camera3D
+var camera_target := Vector3.ZERO
+var camera_distance: float = 28.0
+var touch_start := Vector2.ZERO
+var mouse_start := Vector2.ZERO
+var touch_dragged: bool = false
 
 func _ready() -> void:
 	_setup_world()
@@ -33,11 +39,10 @@ func _process(delta: float) -> void:
 		_refresh_ui()
 
 func _setup_world() -> void:
-	var camera := Camera3D.new()
-	camera.position = Vector3(18,22,18)
-	camera.rotation_degrees = Vector3(-42,45,0)
-	camera.current = true
-	add_child(camera)
+	world_camera = Camera3D.new()
+	world_camera.current = true
+	add_child(world_camera)
+	_update_camera()
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-55,-35,0)
 	light.light_energy = 1.2
@@ -62,6 +67,47 @@ func _setup_world() -> void:
 		_add_box(Vector3(float(i)*2.0,0.03,0),Vector3(1.92,0.06,0.58),Color(0.22,0.24,0.27))
 		_add_box(Vector3(0,0.031,float(i)*2.0),Vector3(0.58,0.06,1.92),Color(0.22,0.24,0.27))
 	_add_box(Vector3(0,0.05,0),Vector3(1.4,0.1,1.4),Color(0.34,0.48,0.32))
+
+
+func _create_building(pos: Vector3, height: float, tint: Color, building_level: int) -> Node3D:
+	var root := Node3D.new()
+	root.position = pos
+	add_child(root)
+	_add_child_box(root,Vector3(0,height/2.0,0),Vector3(1.35,height,1.35),tint)
+	var roof_color := tint.darkened(0.28)
+	_add_child_box(root,Vector3(0,height+0.08,0),Vector3(1.48,0.16,1.48),roof_color)
+	var window_material := Color(0.68,0.86,0.94)
+	var floors := maxi(1,int(height/0.65))
+	for floor_index in range(floors):
+		var y := 0.35 + float(floor_index)*0.62
+		if y < height-0.12:
+			for side_index in range(2):
+				var x := -0.34 + float(side_index)*0.68
+				_add_child_box(root,Vector3(x,y,-0.685),Vector3(0.25,0.30,0.035),window_material)
+				_add_child_box(root,Vector3(0.685,y,x),Vector3(0.035,0.30,0.25),window_material)
+	if building_level >= 3:
+		_add_child_box(root,Vector3(0,height+0.28,0),Vector3(0.55,0.24,0.55),roof_color.lightened(0.12))
+	return root
+
+func _add_child_box(parent: Node3D, pos: Vector3, dimensions: Vector3, tint: Color) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	node.mesh = mesh
+	node.position = pos
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.roughness = 0.82
+	node.material_override = material
+	parent.add_child(node)
+	return node
+
+func _update_camera() -> void:
+	if not is_instance_valid(world_camera):
+		return
+	var offset := Vector3(1,0.82,1).normalized() * camera_distance
+	world_camera.position = camera_target + offset
+	world_camera.look_at(camera_target,Vector3.UP)
 
 func _add_box(pos: Vector3, dimensions: Vector3, tint: Color) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
@@ -93,7 +139,7 @@ func _refresh_city() -> void:
 		var z := float(item.get("z",-5.0 + float(local_index / 6) * 2.7))
 		var height := 0.9 + float(item.get("level",1))*0.32
 		var tint: Color = data.get("color",Color(0.4,0.6,0.8))
-		var building := _add_box(Vector3(x,height/2.0,z),Vector3(1.35,height,1.35),tint)
+		var building := _create_building(Vector3(x,0,z),height,tint,int(item.get("level",1)))
 		building_nodes.append(building)
 	_refresh_business_buttons()
 
