@@ -573,11 +573,30 @@ func _on_assign_pressed() -> void:
 			if int(GameState.businesses[i].get("city",0)) == GameState.current_city:
 				target = i
 				break
-	if GameState.assign_employee(GameState.selected_employee,target):
-		status_label.text = GameState.get_text("Employee assigned","কর্মচারী দায়িত্ব পেয়েছে")
+	if target < 0:
+		status_label.text = GameState.get_text("Build a business in this city first","এই শহরে আগে ব্যবসা তৈরি করুন")
+	elif GameState.assign_employee(GameState.selected_employee,target):
+		var capacity := GameState.get_business_staff_capacity(target)
+		var staff_now := int(GameState.businesses[target].get("staff",0))
+		status_label.text = GameState.get_text("Employee assigned • Staff ","কর্মী দায়িত্ব পেয়েছে • কর্মী ") + str(staff_now) + "/" + str(capacity)
 		GameState.selected_employee = (GameState.selected_employee+1)%GameState.employees.size()
 	else:
-		status_label.text = GameState.get_text("Could not assign employee","কর্মচারী নিয়োগ করা যায়নি")
+		var selected_emp: Dictionary = GameState.employees[GameState.selected_employee]
+		var manager_exists := false
+		if str(selected_emp.get("role","Worker")) == "Manager":
+			for other_index in range(GameState.employees.size()):
+				if other_index == GameState.selected_employee:
+					continue
+				var other: Dictionary = GameState.employees[other_index]
+				if int(other.get("business",-1)) == target and str(other.get("role","Worker")) == "Manager":
+					manager_exists = true
+					break
+		if manager_exists:
+			status_label.text = GameState.get_text("This business already has a Manager","এই ব্যবসায় ইতিমধ্যে একজন Manager আছেন")
+		elif int(GameState.businesses[target].get("staff",0)) >= GameState.get_business_staff_capacity(target):
+			status_label.text = GameState.get_text("Staff capacity reached • Upgrade the business","কর্মী ধারণক্ষমতা পূর্ণ • ব্যবসা Upgrade করুন")
+		else:
+			status_label.text = GameState.get_text("Employee is already assigned here","কর্মচারী ইতিমধ্যে এখানে দায়িত্বে আছেন")
 	_refresh_ui()
 
 func _on_train_pressed() -> void:
