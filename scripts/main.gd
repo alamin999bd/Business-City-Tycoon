@@ -389,7 +389,7 @@ func _on_next_employee_pressed() -> void:
 		return
 	GameState.selected_employee = (GameState.selected_employee + 1) % GameState.employees.size()
 	var emp: Dictionary = GameState.employees[GameState.selected_employee]
-	status_label.text = str(emp.get("name","Employee")) + " | " + str(emp.get("role","Worker")) + " | Lv " + str(emp.get("level",1)) + " | Skill " + str(emp.get("skill",1))
+	status_label.text = str(emp.get("name","Employee")) + " | " + _get_employee_role_text(str(emp.get("role","Worker"))) + " | Lv " + str(emp.get("level",1)) + " | Skill " + str(emp.get("skill",1))
 
 func _on_fire_employee_pressed() -> void:
 	if GameState.employees.is_empty():
@@ -559,7 +559,7 @@ func _on_staff_roster_pressed() -> void:
 				var business: Dictionary = GameState.businesses[business_index]
 				var business_data := GameState.get_business_data(str(business.get("id","")))
 				assigned_text = GameState.get_text(str(business_data.get("en","Business")),str(business_data.get("bn","ব্যবসা")))
-			var details := str(emp.get("name","Employee")) + " | " + str(emp.get("role","Worker")) + " | Lv " + str(emp.get("level",1)) + " | Skill " + str(emp.get("skill",1)) + " | $" + str(snappedf(float(emp.get("salary",0.0)),0.1)) + "/s | " + assigned_text
+			var details := str(emp.get("name","Employee")) + " | " + _get_employee_role_text(str(emp.get("role","Worker"))) + " | Lv " + str(emp.get("level",1)) + " | Skill " + str(emp.get("skill",1)) + " | $" + str(snappedf(float(emp.get("salary",0.0)),0.1)) + "/s | " + assigned_text
 			var employee_button := Button.new()
 			employee_button.text = details
 			employee_button.custom_minimum_size = Vector2(360,54)
@@ -572,5 +572,16 @@ func _on_staff_roster_select(employee_index: int, popup: PopupPanel) -> void:
 	if employee_index >= 0 and employee_index < GameState.employees.size():
 		GameState.selected_employee = employee_index
 		var emp: Dictionary = GameState.employees[employee_index]
-		status_label.text = str(emp.get("name","Employee")) + " | " + str(emp.get("role","Worker")) + " | Lv " + str(emp.get("level",1)) + " | Skill " + str(emp.get("skill",1))
+		status_label.text = str(emp.get("name","Employee")) + " | " + _get_employee_role_text(str(emp.get("role","Worker"))) + " | Lv " + str(emp.get("level",1)) + " | Skill " + str(emp.get("skill",1))
 	popup.queue_free()
+
+func _get_employee_role_text(role: String) -> String:
+	match role:
+		"Senior Worker":
+			return GameState.get_text("Senior Worker","জ্যেষ্ঠ কর্মী")
+		"Supervisor":
+			return GameState.get_text("Supervisor","তত্ত্বাবধায়ক")
+		"Manager":
+			return GameState.get_text("Manager","ব্যবস্থাপক")
+		_:
+			return GameState.get_text("Worker","কর্মী")
