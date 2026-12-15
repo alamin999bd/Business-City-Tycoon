@@ -276,6 +276,9 @@ func _setup_ui() -> void:
 	_add_action_button(row3,"Next employee","Next Staff",_on_next_employee_pressed)
 	_add_action_button(row3,"Dismiss employee","Dismiss",_on_fire_employee_pressed)
 	_add_action_button(row3,"Previous city","Prev City",_on_previous_city_pressed)
+	var row4 := HBoxContainer.new()
+	actions.add_child(row4)
+	_add_action_button(row4,"City overview","Cities",_on_city_overview_pressed)
 	status_label = Label.new()
 	status_label.position = Vector2(430,18)
 	status_label.add_theme_font_size_override("font_size",20)
@@ -491,3 +494,33 @@ func _try_place_at(screen_position: Vector2) -> void:
 		_refresh_ui()
 	else:
 		status_label.text = GameState.get_text("Invalid plot or not enough money","জায়গাটি ব্যবহারযোগ্য নয় অথবা টাকা কম")
+
+func _on_city_overview_pressed() -> void:
+	var popup := PopupPanel.new()
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation",8)
+	popup.add_child(list)
+	var heading := Label.new()
+	heading.text = GameState.get_text("CITY OVERVIEW","শহরের তালিকা")
+	list.add_child(heading)
+	for city_index in range(GameState.CITIES.size()):
+		var city: Dictionary = GameState.CITIES[city_index]
+		var unlocked := city_index <= GameState.highest_unlocked_city
+		var city_name := GameState.get_text(str(city["name_en"]),str(city["name_bn"]))
+		var state_text := GameState.get_text("Unlocked","আনলক") if unlocked else GameState.get_text("Locked","বন্ধ")
+		var city_button := Button.new()
+		city_button.text = city_name + " — " + state_text
+		city_button.disabled = not unlocked
+		city_button.custom_minimum_size = Vector2(280,44)
+		city_button.pressed.connect(_on_city_overview_select.bind(city_index,popup))
+		list.add_child(city_button)
+	ui_layer.add_child(popup)
+	popup.popup_centered(Vector2i(330,380))
+
+func _on_city_overview_select(city_index: int, popup: PopupPanel) -> void:
+	if GameState.switch_city(city_index):
+		selected_business = -1
+		_refresh_city()
+		_refresh_ui()
+		status_label.text = GameState.get_text("City changed","শহর পরিবর্তন হয়েছে")
+	popup.queue_free()
