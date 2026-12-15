@@ -66,12 +66,12 @@ jobs:
 
       - name: Create temporary debug signing key
         run: |
-          keytool -genkeypair -v \
-            -keystore "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH" \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -keyalg RSA -keysize 2048 -validity 10000 \
+          keytool -genkeypair -v \\
+            -keystore "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH" \\
+            -storepass android \\
+            -alias androiddebugkey \\
+            -keypass android \\
+            -keyalg RSA -keysize 2048 -validity 10000 \\
             -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Import Godot project
@@ -82,9 +82,11 @@ jobs:
         timeout-minutes: 30
         run: |
           set -euxo pipefail
-          # Use Godot's standard Android export template; avoid the hanging
-          # custom Gradle-template installation path in headless CI.
-          sed -i 's/gradle_build\/use_gradle_build=true/gradle_build\/use_gradle_build=false/' export_presets.cfg
+          # Use Godot's standard Android export template in headless CI.
+          # Min/Target SDK overrides are Gradle-only settings, so remove them
+          # from this temporary runner copy when Gradle export is disabled.
+          sed -i 's/gradle_build\\/use_gradle_build=true/gradle_build\\/use_gradle_build=false/' export_presets.cfg
+          sed -i '/^gradle_build\\/min_sdk=/d; /^gradle_build\\/target_sdk=/d' export_presets.cfg
           mkdir -p build
           "$GODOT_BIN" --headless --path . --verbose --export-debug "Android" build/BusinessCityTycoon-debug.apk
           test -s build/BusinessCityTycoon-debug.apk
