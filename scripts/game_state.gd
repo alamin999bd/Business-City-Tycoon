@@ -234,6 +234,10 @@ func fire_employee(index: int) -> bool:
 	employees.remove_at(index)
 	if employees.is_empty():
 		selected_employee = 0
+	else:
+		if selected_employee > index:
+			selected_employee -= 1
+		selected_employee = clampi(selected_employee,0,employees.size()-1)
 	_recalculate_income()
 	save_game()
 	economy_changed.emit()
