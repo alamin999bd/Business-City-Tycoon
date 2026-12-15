@@ -29,7 +29,7 @@ func _initialize() -> void:
 	assert(state.assign_employee(4, 0), "Upgraded business should accept one more employee")
 	assert(int(state.businesses[0]["staff"]) == 4, "Upgraded staff count must be consistent")
 	assert(state.hire_employee(), "Hiring should succeed with sufficient starting money")
-	var new_employee_index := state.employees.size() - 1
+	var new_employee_index: int = state.employees.size() - 1
 	assert(int(state.employees[new_employee_index].get("performance", -1)) == 50, "New hires must start at 50% performance")
 	assert(state.train_employee(new_employee_index), "Training should succeed with sufficient money")
 	assert(int(state.employees[new_employee_index]["performance"]) == 55, "Training should add 5 performance points")
