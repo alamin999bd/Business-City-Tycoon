@@ -17,6 +17,7 @@ permissions:
 jobs:
   android-debug:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/debug.keystore
       GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
@@ -77,10 +78,17 @@ jobs:
         run: |
           "$GODOT_BIN" --headless --editor --path . --quit
 
-      - name: Export Android debug APK
+      - name: Install Godot Android build template
+        timeout-minutes: 8
         run: |
-          mkdir -p build
+          set -euxo pipefail
           "$GODOT_BIN" --headless --editor --path . --install-android-build-template
+
+      - name: Export Android debug APK
+        timeout-minutes: 25
+        run: |
+          set -euxo pipefail
+          mkdir -p build
           "$GODOT_BIN" --headless --path . --verbose --export-debug "Android" build/BusinessCityTycoon-debug.apk
           test -s build/BusinessCityTycoon-debug.apk
 
