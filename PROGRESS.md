@@ -31,7 +31,10 @@
 - [x] Expanded economy script validation (workflow run 6)
 - [x] Full current scene import and headless run (workflow run 7)
 - [ ] Gameplay logic tests and bug fixes
-- [ ] Improve visuals, camera interaction, placement collision/road rules
+- [x] Godot import and brief headless run passed after 3D building and camera changes (workflow run 21)
+- [x] Add modular 3D buildings with windows, roofs and upgrade-level roof detail
+- [x] Add isometric camera pan, zoom and mobile pinch-zoom handling
+- [x] Add build-plot validation: map bounds, central road clearance and building spacing
 - [ ] Full employee management interface, roles and manager system
 - [ ] Add city map overview and better city-switching interface
 - [ ] More business types, production chains, traffic and city ambience
@@ -40,4 +43,4 @@
 - [ ] Source ZIP and final release package
 
 ## Current status
-This is an early prototype, not a complete game. No APK has been built or tested on a phone. The current workflow validates project import and a short headless run; it does not yet perform full interactive gameplay tests or Android export. Do not mark a test complete until its result is verified.
+This is an early prototype, not a complete game. The latest camera/building/plot changes passed Godot import and brief headless-run validation (workflow run 21). No APK has been built or tested on a phone. The current workflow validates project import and a short headless run; it does not yet perform full interactive gameplay tests or Android export. Do not mark a test complete until its result is verified.
