@@ -12,6 +12,7 @@ var building_nodes: Array = []
 var autosave_elapsed: float = 0.0
 var selected_business: int = -1
 var selected_employee: int = 0
+var selected_build_id: String = ""
 
 func _ready() -> void:
 	_setup_world()
@@ -50,6 +51,14 @@ func _setup_world() -> void:
 	mat.albedo_color = Color(0.20,0.34,0.27)
 	ground.material_override = mat
 	add_child(ground)
+	var floor_body := StaticBody3D.new()
+	floor_body.position = Vector3(0,-0.1,0)
+	var floor_shape := CollisionShape3D.new()
+	var floor_box := BoxShape3D.new()
+	floor_box.size = Vector3(32,0.2,32)
+	floor_shape.shape = floor_box
+	floor_body.add_child(floor_shape)
+	add_child(floor_body)
 	for i in range(-7,8):
 		_add_box(Vector3(float(i)*2.0,0.03,0),Vector3(1.92,0.06,0.58),Color(0.22,0.24,0.27))
 		_add_box(Vector3(0,0.031,float(i)*2.0),Vector3(0.58,0.06,1.92),Color(0.22,0.24,0.27))
@@ -81,8 +90,8 @@ func _refresh_city() -> void:
 		var entry: Dictionary = city_businesses[local_index]
 		var item: Dictionary = entry["data"]
 		var data := GameState.get_business_data(str(item.get("id","shop")))
-		var x := -6.0 + float(local_index % 6) * 2.4
-		var z := -5.0 + float(local_index / 6) * 2.7
+		var x := float(item.get("x",-6.0 + float(local_index % 6) * 2.4))
+		var z := float(item.get("z",-5.0 + float(local_index / 6) * 2.7))
 		var height := 0.9 + float(item.get("level",1))*0.32
 		var tint: Color = data.get("color",Color(0.4,0.6,0.8))
 		var building := _add_box(Vector3(x,height/2.0,z),Vector3(1.35,height,1.35),tint)
@@ -164,12 +173,9 @@ func _refresh_business_buttons() -> void:
 		business_list.add_child(button)
 
 func _on_build_pressed(id: String) -> void:
-	if GameState.build_business(id):
-		status_label.text = GameState.get_text("Business built!","ব্যবসা তৈরি হয়েছে!")
-		_refresh_city()
-	else:
-		status_label.text = GameState.get_text("Not enough money","পর্যাপ্ত টাকা নেই")
-	_refresh_ui()
+	selected_build_id = id
+	var data := GameState.get_business_data(id)
+	status_label.text = GameState.get_text("Selected ","নির্বাচিত: ") + GameState.get_text(str(data["en"]),str(data["bn"])) + GameState.get_text(" — tap an empty place to build"," — জায়গায় ট্যাপ করে তৈরি করুন")
 
 func _on_upgrade_pressed() -> void:
 	if selected_business < 0:
@@ -236,3 +242,32 @@ func _refresh_ui() -> void:
 	employee_label.text = GameState.get_text("Employees: ","কর্মচারী: ") + str(GameState.employees.size())
 	var city: Dictionary = GameState.CITIES[GameState.current_city]
 	city_label.text = GameState.get_text("City: ","শহর: ") + GameState.get_text(str(city["name_en"]),str(city["name_bn"]))
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.pressed:
+		_try_place_at(event.position)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_try_place_at(event.position)
+
+func _try_place_at(screen_position: Vector2) -> void:
+	if selected_build_id.is_empty():
+		return
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var origin := camera.project_ray_origin(screen_position)
+	var direction := camera.project_ray_normal(screen_position)
+	var query := PhysicsRayQueryParameters3D.create(origin,origin + direction * 200.0)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return
+	var point: Vector3 = hit["position"]
+	var place := Vector2(snappedf(point.x,1.5),snappedf(point.z,1.5))
+	if GameState.build_business(selected_build_id,place):
+		status_label.text = GameState.get_text("Business built at selected location","নির্বাচিত স্থানে ব্যবসা তৈরি হয়েছে")
+		selected_business = GameState.businesses.size()-1
+		selected_build_id = ""
+		_refresh_city()
+		_refresh_ui()
+	else:
+		status_label.text = GameState.get_text("Not enough money","পর্যাপ্ত টাকা নেই")
