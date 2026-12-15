@@ -11,6 +11,9 @@ var business_list: VBoxContainer
 var catalog_panel: PanelContainer
 var building_nodes: Array = []
 var decoration_nodes: Array = []
+var citizen_actors: Array = []
+var traffic_actors: Array = []
+var ambience_clock: float = 0.0
 var autosave_elapsed: float = 0.0
 var selected_business: int = -1
 var selected_build_id: String = ""
@@ -39,6 +42,7 @@ func _process(delta: float) -> void:
 		GameState.save_game()
 	if Engine.get_process_frames() % 20 == 0:
 		_refresh_ui()
+	_update_city_ambience(delta)
 
 
 func _setup_world() -> void:
@@ -97,6 +101,7 @@ func _setup_world() -> void:
 		for park_z in [-7.0,7.0]:
 			_add_box(Vector3(park_x,0.045,park_z),Vector3(4.2,0.08,4.2),Color(0.29,0.52,0.30))
 	_create_city_decorations()
+	_create_city_ambience()
 
 func _create_city_decorations() -> void:
 	for node in decoration_nodes:
@@ -174,6 +179,119 @@ func _create_street_light(pos: Vector3) -> void:
 	lamp.material_override = glow
 	root.add_child(lamp)
 
+
+
+func _create_city_ambience() -> void:
+	for actor in citizen_actors:
+		if is_instance_valid(actor):
+			actor.queue_free()
+	citizen_actors.clear()
+	for actor in traffic_actors:
+		if is_instance_valid(actor):
+			actor.queue_free()
+	traffic_actors.clear()
+	# Small low-poly pedestrians walk around the central blocks.
+	var citizen_colors := [Color(0.92,0.46,0.30),Color(0.25,0.48,0.82),Color(0.91,0.76,0.30),Color(0.40,0.72,0.54),Color(0.68,0.46,0.78)]
+	for i in range(10):
+		var citizen := Node3D.new()
+		add_child(citizen)
+		var body := MeshInstance3D.new()
+		var body_mesh := CapsuleMesh.new()
+		body_mesh.radius = 0.13
+		body_mesh.height = 0.62
+		body.mesh = body_mesh
+		body.position.y = 0.43
+		var body_mat := StandardMaterial3D.new()
+		body_mat.albedo_color = citizen_colors[i % citizen_colors.size()]
+		body.material_override = body_mat
+		citizen.add_child(body)
+		var head := MeshInstance3D.new()
+		var head_mesh := SphereMesh.new()
+		head_mesh.radius = 0.12
+		head_mesh.height = 0.24
+		head.mesh = head_mesh
+		head.position.y = 0.86
+		var skin := StandardMaterial3D.new()
+		skin.albedo_color = Color(0.78,0.57,0.42)
+		head.material_override = skin
+		citizen.add_child(head)
+		var lane := -1.0 if i % 2 == 0 else 1.0
+		var axis := Vector3.FORWARD if i % 4 < 2 else Vector3.RIGHT
+		var offset := float(i % 5) * 5.2 - 10.4
+		if axis == Vector3.FORWARD:
+			citizen.position = Vector3(lane * 1.58,0,offset)
+		else:
+			citizen.position = Vector3(offset,0,lane * 1.58)
+		citizen_actors.append({"node":citizen,"axis":axis,"speed":(0.65 + float(i % 3)*0.16) * (1.0 if i % 2 == 0 else -1.0),"phase":float(i)})
+	# A few compact cars circulate slowly along the two main avenues.
+	var car_colors := [Color(0.88,0.28,0.22),Color(0.20,0.46,0.82),Color(0.92,0.88,0.72),Color(0.22,0.25,0.29)]
+	for i in range(4):
+		var car := Node3D.new()
+		add_child(car)
+		var along_z := i % 2 == 0
+		var lane := -0.58 if i < 2 else 0.58
+		var body_size := Vector3(0.62,0.30,1.08) if along_z else Vector3(1.08,0.30,0.62)
+		_add_child_box(car,Vector3(0,0.30,0),body_size,car_colors[i])
+		var cabin_size := Vector3(0.48,0.27,0.54) if along_z else Vector3(0.54,0.27,0.48)
+		_add_child_box(car,Vector3(0,0.56,-0.05),cabin_size,Color(0.48,0.72,0.82))
+		for side in [-1.0,1.0]:
+			for end in [-1.0,1.0]:
+				var wheel := MeshInstance3D.new()
+				var wheel_mesh := CylinderMesh.new()
+				wheel_mesh.top_radius = 0.105
+				wheel_mesh.bottom_radius = 0.105
+				wheel_mesh.height = 0.09
+				wheel.mesh = wheel_mesh
+				wheel.rotation_degrees.z = 90
+				wheel.position = Vector3(side*0.32,0.16,end*0.34) if along_z else Vector3(end*0.34,0.16,side*0.32)
+				var rubber := StandardMaterial3D.new()
+				rubber.albedo_color = Color(0.08,0.09,0.10)
+				wheel.material_override = rubber
+				car.add_child(wheel)
+		var axis := Vector3.FORWARD if along_z else Vector3.RIGHT
+		if along_z:
+			car.position = Vector3(lane,0,float(i)*7.0-10.5)
+		else:
+			car.position = Vector3(float(i)*4.5-6.75,0,lane)
+		traffic_actors.append({"node":car,"axis":axis,"speed":(2.2 + float(i % 2)*0.45) * (1.0 if i % 2 == 0 else -1.0),"along_z":along_z})
+
+func _update_city_ambience(delta: float) -> void:
+	ambience_clock += delta
+	for actor in citizen_actors:
+		var node: Node3D = actor["node"]
+		if not is_instance_valid(node):
+			continue
+		var axis: Vector3 = actor["axis"]
+		node.position += axis * float(actor["speed"]) * delta
+		if axis == Vector3.FORWARD:
+			if node.position.z > 14.0:
+				node.position.z = -14.0
+			elif node.position.z < -14.0:
+				node.position.z = 14.0
+		else:
+			if node.position.x > 14.0:
+				node.position.x = -14.0
+			elif node.position.x < -14.0:
+				node.position.x = 14.0
+		var body := node.get_child(0) as Node3D
+		if is_instance_valid(body):
+			body.position.y = 0.43 + sin(ambience_clock*7.0 + float(actor["phase"])) * 0.035
+	for actor in traffic_actors:
+		var node: Node3D = actor["node"]
+		if not is_instance_valid(node):
+			continue
+		var axis: Vector3 = actor["axis"]
+		node.position += axis * float(actor["speed"]) * delta
+		if bool(actor["along_z"]):
+			if node.position.z > 16.0:
+				node.position.z = -16.0
+			elif node.position.z < -16.0:
+				node.position.z = 16.0
+		else:
+			if node.position.x > 16.0:
+				node.position.x = -16.0
+			elif node.position.x < -16.0:
+				node.position.x = 16.0
 
 func _create_building(pos: Vector3, height: float, tint: Color, building_level: int, business_id: String = "shop") -> Node3D:
 	var root := Node3D.new()
