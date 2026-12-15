@@ -37,6 +37,7 @@ var last_saved_unix: int = 0
 var businesses: Array = []
 var employees: Array = []
 var offline_earnings: float = 0.0
+var selected_employee: int = 0
 
 func _ready() -> void:
 	load_game()
@@ -166,6 +167,31 @@ func unlock_next_city() -> bool:
 	economy_changed.emit()
 	return true
 
+func switch_city(city_index: int) -> bool:
+	if city_index < 0 or city_index >= CITIES.size():
+		return false
+	if city_index > current_city:
+		return false
+	current_city = city_index
+	city_changed.emit()
+	save_game()
+	return true
+
+func fire_employee(index: int) -> bool:
+	if index < 0 or index >= employees.size():
+		return false
+	var emp: Dictionary = employees[index]
+	var assigned := int(emp.get("business",-1))
+	if assigned >= 0 and assigned < businesses.size():
+		businesses[assigned]["staff"] = maxi(0,int(businesses[assigned].get("staff",0))-1)
+	employees.remove_at(index)
+	if employees.is_empty():
+		selected_employee = 0
+	_recalculate_income()
+	save_game()
+	economy_changed.emit()
+	return true
+
 func _count_businesses_of_type(id: String) -> int:
 	var count := 0
 	for item in businesses:
@@ -177,7 +203,11 @@ func _recalculate_income() -> void:
 	var gross := 0.0
 	for item in businesses:
 		var staff_count := int(item.get("staff",0))
-		var staff_bonus := 1.0 + float(staff_count) * 0.08
+		var skill_total := 0.0
+		for emp in employees:
+			if int(emp.get("business",-1)) == int(item.get("index",-999)):
+				skill_total += float(emp.get("skill",1))
+		var staff_bonus := 1.0 + float(staff_count) * 0.08 + skill_total * 0.015
 		gross += float(item.get("income",0.0)) * staff_bonus
 	var salaries := 0.0
 	for emp in employees:
