@@ -1,0 +1,31 @@
+extends SceneTree
+
+func _initialize() -> void:
+	var state_script = load("res://scripts/game_state.gd")
+	assert(state_script != null, "GameState script must load")
+	var state = state_script.new()
+	state.businesses = [
+		{"id":"shop","city":0,"level":1,"income":18.0,"staff":0,"x":3.0,"z":3.0},
+		{"id":"cafe","city":0,"level":1,"income":29.0,"staff":0,"x":6.0,"z":3.0}
+	]
+	state.employees = [
+		{"name":"Worker A","level":1,"skill":1,"salary":8.0,"business":-1,"role":"Worker"},
+		{"name":"Manager A","level":5,"skill":1,"salary":20.0,"business":-1,"role":"Manager"},
+		{"name":"Manager B","level":5,"skill":1,"salary":20.0,"business":-1,"role":"Manager"},
+		{"name":"Worker B","level":1,"skill":1,"salary":8.0,"business":-1,"role":"Worker"},
+		{"name":"Worker C","level":1,"skill":1,"salary":8.0,"business":-1,"role":"Worker"}
+	]
+	assert(state.get_business_staff_capacity(0) == 3, "Level 1 business should support 3 staff")
+	assert(state.assign_employee(0, 0), "First employee assignment should succeed")
+	assert(not state.assign_employee(0, 0), "Duplicate assignment to the same business must fail")
+	assert(state.assign_employee(1, 0), "First Manager assignment should succeed")
+	assert(not state.assign_employee(2, 0), "A business must reject a second Manager")
+	assert(state.assign_employee(3, 0), "Business should accept staff up to capacity")
+	assert(not state.assign_employee(4, 0), "Business must reject staff above capacity")
+	assert(int(state.businesses[0]["staff"]) == 3, "Staff count must remain consistent")
+	state.businesses[0]["level"] = 2
+	assert(state.get_business_staff_capacity(0) == 4, "Upgrading should increase staff capacity")
+	assert(state.assign_employee(4, 0), "Upgraded business should accept one more employee")
+	assert(int(state.businesses[0]["staff"]) == 4, "Upgraded staff count must be consistent")
+	print("PASS: staff capacity, duplicate assignment, manager uniqueness and upgrade capacity")
+	quit(0)
