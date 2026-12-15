@@ -63,13 +63,16 @@ func get_business_data(id: String) -> Dictionary:
 
 func build_business(id: String, world_position: Vector2 = Vector2.ZERO) -> bool:
 	var data := get_business_data(id)
-	if data.is_empty() or not _is_valid_build_position(world_position):
+	var placement := world_position
+	if placement == Vector2.ZERO:
+		placement = _find_first_free_plot()
+	if data.is_empty() or not _is_valid_build_position(placement):
 		return false
 	var cost := float(data["cost"]) * pow(1.22, float(_count_businesses_of_type(id)))
 	if money < cost:
 		return false
 	money -= cost
-	businesses.append({"id":id,"city":current_city,"level":1,"income":float(data["income"]),"staff":0,"x":world_position.x,"z":world_position.y})
+	businesses.append({"id":id,"city":current_city,"level":1,"income":float(data["income"]),"staff":0,"x":placement.x,"z":placement.y})
 	experience += 25.0
 	_check_level()
 	_recalculate_income()
@@ -193,6 +196,14 @@ func fire_employee(index: int) -> bool:
 	save_game()
 	economy_changed.emit()
 	return true
+
+func _find_first_free_plot() -> Vector2:
+	for z in range(-12,13,3):
+		for x in range(-12,13,3):
+			var candidate := Vector2(float(x),float(z))
+			if _is_valid_build_position(candidate):
+				return candidate
+	return Vector2.ZERO
 
 func _is_valid_build_position(pos: Vector2) -> bool:
 	if absf(pos.x) > 14.0 or absf(pos.y) > 14.0:
