@@ -115,7 +115,7 @@ func hire_employee() -> bool:
 	if money < cost:
 		return false
 	money -= cost
-	employees.append({"name":"Employee " + str(employees.size()+1),"level":1,"skill":1,"salary":8.0,"business":-1,"role":"Worker","training":0})
+	employees.append({"name":"Employee " + str(employees.size()+1),"level":1,"skill":1,"salary":8.0,"business":-1,"role":"Worker","training":0,"performance":50})
 	_recalculate_income()
 	save_game()
 	economy_changed.emit()
@@ -167,6 +167,7 @@ func train_employee(index: int) -> bool:
 		return false
 	money -= cost
 	emp["skill"] = int(emp.get("skill",1))+1
+	emp["performance"] = mini(100,int(emp.get("performance",50))+5)
 	employees[index] = emp
 	_recalculate_income()
 	save_game()
@@ -205,6 +206,7 @@ func promote_employee(index: int) -> bool:
 		return false
 	money -= cost
 	emp["level"] = int(emp.get("level",1))+1
+	emp["performance"] = mini(100,int(emp.get("performance",50))+3)
 	emp["salary"] = float(emp.get("salary",8.0))*1.4
 	var promoted_level := int(emp.get("level",1))
 	if promoted_level >= 5:
@@ -300,7 +302,7 @@ func _recalculate_income() -> void:
 		var skill_total := 0.0
 		for emp in employees:
 			if int(emp.get("business",-1)) == business_index:
-				skill_total += float(emp.get("skill",1))
+				skill_total += float(emp.get("skill",1)) * (0.75 + float(emp.get("performance",50)) / 200.0)
 		var staff_bonus := 1.0 + float(staff_count) * 0.08 + skill_total * 0.015
 		var management_bonus := 0.0
 		for emp in employees:
@@ -378,6 +380,7 @@ func _normalize_loaded_game_data() -> void:
 		emp["level"] = maxi(1,int(emp.get("level",1)))
 		emp["skill"] = maxi(1,int(emp.get("skill",1)))
 		emp["salary"] = maxf(0.0,float(emp.get("salary",8.0)))
+		emp["performance"] = clampi(int(emp.get("performance",50)),0,100)
 		if not ["Worker","Senior Worker","Supervisor","Manager"].has(str(emp.get("role","Worker"))):
 			emp["role"] = "Worker"
 		clean_employees.append(emp)
