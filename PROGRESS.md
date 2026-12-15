@@ -113,3 +113,16 @@ Await the new Android run, then inspect export, APK signature verification and a
 Investigated the repeated blank Android preset configuration error using the Godot 4.3 export behavior and upstream issue reports. The likely root cause was confirmed: ETC2/ASTC texture import was not enabled in project.godot. Godot 4.3 Android export requires ETC2/ASTC texture compression; on headless Linux the engine can emit a blank 'configuration errors' message when this setting is false/missing. Enabled `textures/vram_compression/import_etc2_astc=true` under [rendering] in project.godot. This is a project setting change, not another keystore/template workaround. The current CI workflow still uses standard prebuilt Android APK templates with Gradle disabled in its temporary preset.
 Fix commit: ed86ca33808a9ad920ad5e333d08e2d2d4db8e4c.
 The push should trigger both Godot project validation and Android debug APK build. Verify their outcomes; do not claim an APK exists until export, apksigner verification and artifact upload all succeed.
+
+
+## Verified Android debug build and release packaging — 2026-12-15
+- Android debug workflow run 49546491792 completed successfully.
+- All 11 substantive steps succeeded, including Godot import, Android debug APK export, APK signature verification and artifact upload.
+- Artifact: Business-City-Tycoon-Android-Debug-APK (artifact ID 16881508662; 23,924,478 bytes; expires 2026-12-29).
+- Godot project validation run 49546509438 completed successfully.
+- This is a CI-generated debug-signed APK, not the final private-key-signed Release APK, and it has not been tested on a physical Android device.
+- Added .github/workflows/android-release.yml to package a clean source ZIP and export a signed Release APK.
+- Release workflow expects four private repository secrets: BCT_RELEASE_KEYSTORE_BASE64, BCT_RELEASE_KEYSTORE_PASSWORD, BCT_RELEASE_KEY_ALIAS and BCT_RELEASE_KEY_PASSWORD. These are not assumed to exist; the release job checks for them and fails with an explicit missing-secret message if they have not been configured.
+- Source ZIP packaging is independent of release signing and uploads as a separate artifact.
+- Release workflow commits: 2000abb31ba4cd2854b46836e4d581bbef815a9c and 20a4004c0527679b6539b743b9ed87019f1c8ba5.
+- Remaining: configure the private signing-key secrets, run/verify signed Release APK, download and verify Source ZIP, perform on-device gameplay testing, and continue incomplete gameplay systems (role reassignment/dedicated manager assignment and traffic/advanced ambience).
