@@ -201,11 +201,12 @@ func _count_businesses_of_type(id: String) -> int:
 
 func _recalculate_income() -> void:
 	var gross := 0.0
-	for item in businesses:
+	for business_index in range(businesses.size()):
+		var item: Dictionary = businesses[business_index]
 		var staff_count := int(item.get("staff",0))
 		var skill_total := 0.0
 		for emp in employees:
-			if int(emp.get("business",-1)) == int(item.get("index",-999)):
+			if int(emp.get("business",-1)) == business_index:
 				skill_total += float(emp.get("skill",1))
 		var staff_bonus := 1.0 + float(staff_count) * 0.08 + skill_total * 0.015
 		gross += float(item.get("income",0.0)) * staff_bonus
