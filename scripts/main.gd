@@ -343,10 +343,52 @@ func _refresh_ui() -> void:
 	city_label.text = GameState.get_text("City: ","শহর: ") + GameState.get_text(str(city["name_en"]),str(city["name_bn"]))
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch and event.pressed:
-		_try_place_at(event.position)
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_try_place_at(event.position)
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			touch_start = event.position
+			touch_dragged = false
+		elif not touch_dragged:
+			_try_place_at(event.position)
+	elif event is InputEventScreenDrag:
+		if event.position.distance_to(touch_start) > 8.0:
+			touch_dragged = true
+			_pan_camera(event.relative)
+	elif event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				mouse_start = event.position
+				touch_dragged = false
+			elif not touch_dragged:
+				_try_place_at(event.position)
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_zoom_camera(-2.0)
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_zoom_camera(2.0)
+	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		if event.position.distance_to(mouse_start) > 8.0:
+			touch_dragged = true
+			_pan_camera(event.relative)
+	elif event is InputEventMagnifyGesture:
+		camera_distance = clampf(camera_distance / event.factor,12.0,42.0)
+		_update_camera()
+
+func _pan_camera(relative: Vector2) -> void:
+	if not is_instance_valid(world_camera):
+		return
+	var right := world_camera.global_transform.basis.x
+	var forward := -world_camera.global_transform.basis.z
+	right.y = 0.0
+	forward.y = 0.0
+	right = right.normalized()
+	forward = forward.normalized()
+	camera_target += (-right*relative.x + forward*relative.y) * 0.035
+	camera_target.x = clampf(camera_target.x,-12.0,12.0)
+	camera_target.z = clampf(camera_target.z,-12.0,12.0)
+	_update_camera()
+
+func _zoom_camera(amount: float) -> void:
+	camera_distance = clampf(camera_distance+amount,12.0,42.0)
+	_update_camera()
 
 func _try_place_at(screen_position: Vector2) -> void:
 	if selected_build_id.is_empty():
@@ -369,4 +411,4 @@ func _try_place_at(screen_position: Vector2) -> void:
 		_refresh_city()
 		_refresh_ui()
 	else:
-		status_label.text = GameState.get_text("Not enough money","পর্যাপ্ত টাকা নেই")
+		status_label.text = GameState.get_text("Invalid plot or not enough money","জায়গাটি ব্যবহারযোগ্য নয় অথবা টাকা কম")
