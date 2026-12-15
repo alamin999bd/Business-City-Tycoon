@@ -59,7 +59,7 @@ func get_business_data(id: String) -> Dictionary:
 			return item
 	return {}
 
-func build_business(id: String) -> bool:
+func build_business(id: String, world_position: Vector2 = Vector2.ZERO) -> bool:
 	var data := get_business_data(id)
 	if data.is_empty():
 		return false
@@ -67,7 +67,7 @@ func build_business(id: String) -> bool:
 	if money < cost:
 		return false
 	money -= cost
-	businesses.append({"id":id,"city":current_city,"level":1,"income":float(data["income"]),"staff":0})
+	businesses.append({"id":id,"city":current_city,"level":1,"income":float(data["income"]),"staff":0,"x":world_position.x,"z":world_position.y})
 	experience += 25.0
 	_check_level()
 	_recalculate_income()
