@@ -24,7 +24,19 @@ const BUSINESS_CATALOG := [
 	{"id":"school","en":"School","bn":"স্কুল","cost":130000.0,"income":1100.0,"color":Color(0.36,0.68,0.42)},
 	{"id":"hospital","en":"Hospital","bn":"হাসপাতাল","cost":220000.0,"income":1850.0,"color":Color(0.82,0.38,0.42)},
 	{"id":"cinema","en":"Cinema","bn":"সিনেমা হল","cost":350000.0,"income":2900.0,"color":Color(0.58,0.42,0.78)},
-	{"id":"logistics","en":"Logistics Hub","bn":"লজিস্টিকস হাব","cost":600000.0,"income":5100.0,"color":Color(0.48,0.55,0.62)}
+	{"id":"logistics","en":"Logistics Hub","bn":"লজিস্টিকস হাব","cost":600000.0,"income":5100.0,"color":Color(0.48,0.55,0.62)},
+	{"id":"supermarket","en":"Supermarket","bn":"সুপারমার্কেট","cost":18000.0,"income":165.0,"color":Color(0.38,0.72,0.48)},
+	{"id":"pharmacy","en":"Pharmacy","bn":"ফার্মেসি","cost":24000.0,"income":220.0,"color":Color(0.35,0.72,0.68)},
+	{"id":"gas_station","en":"Gas Station","bn":"পেট্রোল পাম্প","cost":32000.0,"income":285.0,"color":Color(0.82,0.68,0.28)},
+	{"id":"car_dealer","en":"Car Dealership","bn":"গাড়ির শোরুম","cost":85000.0,"income":760.0,"color":Color(0.32,0.52,0.78)},
+	{"id":"stadium","en":"Stadium","bn":"স্টেডিয়াম","cost":420000.0,"income":3500.0,"color":Color(0.25,0.62,0.38)},
+	{"id":"amusement_park","en":"Amusement Park","bn":"বিনোদন পার্ক","cost":780000.0,"income":6500.0,"color":Color(0.82,0.42,0.62)},
+	{"id":"power_plant","en":"Power Plant","bn":"বিদ্যুৎ কেন্দ্র","cost":950000.0,"income":8200.0,"color":Color(0.72,0.62,0.30)},
+	{"id":"farm","en":"Farm","bn":"খামার","cost":28000.0,"income":245.0,"color":Color(0.42,0.68,0.30)},
+	{"id":"university","en":"University","bn":"বিশ্ববিদ্যালয়","cost":560000.0,"income":4700.0,"color":Color(0.34,0.48,0.76)},
+	{"id":"tech_campus","en":"Tech Campus","bn":"প্রযুক্তি ক্যাম্পাস","cost":1250000.0,"income":10800.0,"color":Color(0.30,0.62,0.82)},
+	{"id":"apartment","en":"Apartment Complex","bn":"আবাসিক ভবন","cost":160000.0,"income":1350.0,"color":Color(0.62,0.66,0.72)},
+	{"id":"airport","en":"Airport","bn":"বিমানবন্দর","cost":2500000.0,"income":22000.0,"color":Color(0.48,0.58,0.68)}
 ]
 
 var money: float = 25000.0
