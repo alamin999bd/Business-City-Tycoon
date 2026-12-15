@@ -89,6 +89,12 @@ jobs:
                   updated.append("gradle_build/use_gradle_build=false")
               elif line.startswith("gradle_build/min_sdk=") or line.startswith("gradle_build/target_sdk="):
                   continue
+              elif line.startswith("keystore/debug="):
+                  updated.append('keystore/debug="' + __import__("os").environ["GODOT_ANDROID_KEYSTORE_DEBUG_PATH"] + '"')
+              elif line.startswith("keystore/debug_user="):
+                  updated.append('keystore/debug_user="' + __import__("os").environ["GODOT_ANDROID_KEYSTORE_DEBUG_USER"] + '"')
+              elif line.startswith("keystore/debug_password="):
+                  updated.append('keystore/debug_password="' + __import__("os").environ["GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD"] + '"')
               else:
                   updated.append(line)
           path.write_text("\n".join(updated) + "\n")
