@@ -19,15 +19,21 @@
 - [x] Five staged cities with level and cash unlock requirements
 - [x] Bengali/English text switching for core HUD and business menu
 - [x] JSON local save, periodic autosave and capped offline earnings
+- [x] Tap-to-place buildings with saved grid coordinates
+- [x] Select owned businesses for upgrades and staff assignment
+- [x] Revisit previously unlocked cities
+- [x] Employee selection and dismissal controls
+- [x] Employee skill bonus applied to assigned business income
 - [x] GitHub Actions Godot import/headless-run validation workflow
 
 ## Validation
 - [x] Initial project import and headless run passed (workflow run 4)
-- [ ] Expanded economy script validation (workflow run 6)
-- [ ] Full current scene import and headless run (workflow run 7)
+- [x] Expanded economy script validation (workflow run 6)
+- [x] Full current scene import and headless run (workflow run 7)
 - [ ] Gameplay logic tests and bug fixes
-- [ ] Improve visuals, camera interaction and building placement
-- [ ] Full employee management interface and city switching
+- [ ] Improve visuals, camera interaction, placement collision/road rules
+- [ ] Full employee management interface, roles and manager system
+- [ ] Add city map overview and better city-switching interface
 - [ ] More business types, production chains, traffic and city ambience
 - [ ] Android export preset, SDK/JDK and signed Release APK
 - [ ] Device testing on Samsung Galaxy M12 / Android 13
