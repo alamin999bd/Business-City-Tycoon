@@ -184,7 +184,10 @@ func _on_build_pressed(id: String) -> void:
 
 func _on_upgrade_pressed() -> void:
 	if selected_business < 0:
-		selected_business = GameState.businesses.size()-1
+		for i in range(GameState.businesses.size()-1,-1,-1):
+			if int(GameState.businesses[i].get("city",0)) == GameState.current_city:
+				selected_business = i
+				break
 	var ok := GameState.upgrade_business(selected_business)
 	status_label.text = GameState.get_text("Upgrade complete","আপগ্রেড সম্পন্ন") if ok else GameState.get_text("Select a business / need more money","ব্যবসা নির্বাচন করুন / টাকা কম")
 	_refresh_city()
@@ -201,8 +204,12 @@ func _on_assign_pressed() -> void:
 		return
 	GameState.selected_employee = posmod(GameState.selected_employee,GameState.employees.size())
 	var target := selected_business
-	if target < 0:
-		target = GameState.businesses.size()-1
+	if target < 0 or target >= GameState.businesses.size() or int(GameState.businesses[target].get("city",0)) != GameState.current_city:
+		target = -1
+		for i in range(GameState.businesses.size()-1,-1,-1):
+			if int(GameState.businesses[i].get("city",0)) == GameState.current_city:
+				target = i
+				break
 	if GameState.assign_employee(GameState.selected_employee,target):
 		status_label.text = GameState.get_text("Employee assigned","কর্মচারী দায়িত্ব পেয়েছে")
 		GameState.selected_employee = (GameState.selected_employee+1)%GameState.employees.size()
@@ -222,7 +229,7 @@ func _on_promote_pressed() -> void:
 	if GameState.employees.is_empty():
 		status_label.text = GameState.get_text("Hire an employee first","আগে কর্মচারী নিয়োগ করুন")
 		return
-	var index := posmod(selected_employee,GameState.employees.size())
+	var index := posmod(GameState.selected_employee,GameState.employees.size())
 	status_label.text = GameState.get_text("Employee promoted","কর্মচারীর পদোন্নতি হয়েছে") if GameState.promote_employee(index) else GameState.get_text("Not enough money","পর্যাপ্ত টাকা নেই")
 	_refresh_ui()
 
