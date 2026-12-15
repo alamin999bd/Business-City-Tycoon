@@ -41,12 +41,12 @@
 - [x] Add isometric camera pan, zoom and mobile pinch-zoom handling
 - [x] Add build-plot validation: map bounds, central road clearance and building spacing
 - [ ] Full employee management interface, role reassignment and manager assignment controls
-- [ ] Add city map overview and better city-switching interface
+- [x] Add bilingual city overview popup with locked/unlocked states and direct switching
 - [ ] Production chains, traffic and advanced city ambience
-- [ ] Validate expanded business catalogue (latest commit pending CI)
+- [ ] Validate expanded business catalogue and city overview popup (latest commits pending CI)
 - [ ] Android export preset, SDK/JDK and signed Release APK
 - [ ] Device testing on Samsung Galaxy M12 / Android 13
 - [ ] Source ZIP and final release package
 
 ## Current status
-This is an early prototype, not a complete game. The camera/building/plot changes passed Godot import and brief headless-run validation (workflow run 21). City trees and street lights passed Godot import and brief headless-run validation (workflow run 49512109390). Employee career-role and management-bonus changes are committed; Godot import and brief run steps completed successfully, final job completion was still pending at last check. The expanded 24-type business catalogue is committed and awaiting CI validation. No APK has been built or tested on a phone. The current workflow validates project import and a short headless run; it does not yet perform full interactive gameplay tests or Android export. Do not mark a test complete until its result is verified.
+This is an early prototype, not a complete game. The camera/building/plot changes passed Godot import and brief headless-run validation (workflow run 21). City trees and street lights passed Godot import and brief headless-run validation (workflow run 49512109390). Employee career-role and management-bonus changes are committed; Godot import and brief run steps completed successfully, final job completion was still pending at last check. The expanded 24-type business catalogue and bilingual city overview popup are committed; latest CI validation is pending. No APK has been built or tested on a phone. The current workflow validates project import and a short headless run; it does not yet perform full interactive gameplay tests or Android export. Do not mark a test complete until its result is verified.
