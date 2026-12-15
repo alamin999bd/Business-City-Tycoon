@@ -24,6 +24,10 @@
 - [x] Revisit previously unlocked cities without paying again to unlock already-open cities
 - [x] Employee selection and dismissal controls
 - [x] Employee skill bonus applied to assigned business income
+- [x] Employee career progression: Worker → Senior Worker → Supervisor → Manager
+- [x] Supervisor and Manager roles add management bonuses to assigned business income
+- [x] Selected employee status displays role, level and skill
+- [x] Procedural city trees and emissive street lights
 - [x] GitHub Actions Godot import/headless-run validation workflow
 
 ## Validation
@@ -31,11 +35,12 @@
 - [x] Expanded economy script validation (workflow run 6)
 - [x] Full current scene import and headless run (workflow run 7)
 - [ ] Gameplay logic tests and bug fixes
+- [ ] Validate employee role progression and management income bonuses (latest commit pending CI)
 - [x] Godot import and brief headless run passed after 3D building and camera changes (workflow run 21)
 - [x] Add modular 3D buildings with windows, roofs and upgrade-level roof detail
 - [x] Add isometric camera pan, zoom and mobile pinch-zoom handling
 - [x] Add build-plot validation: map bounds, central road clearance and building spacing
-- [ ] Full employee management interface, roles and manager system
+- [ ] Full employee management interface, role reassignment and manager assignment controls
 - [ ] Add city map overview and better city-switching interface
 - [ ] More business types, production chains, traffic and city ambience
 - [ ] Android export preset, SDK/JDK and signed Release APK
@@ -43,4 +48,4 @@
 - [ ] Source ZIP and final release package
 
 ## Current status
-This is an early prototype, not a complete game. The latest camera/building/plot changes passed Godot import and brief headless-run validation (workflow run 21). No APK has been built or tested on a phone. The current workflow validates project import and a short headless run; it does not yet perform full interactive gameplay tests or Android export. Do not mark a test complete until its result is verified.
+This is an early prototype, not a complete game. The camera/building/plot changes passed Godot import and brief headless-run validation (workflow run 21). City trees and street lights passed Godot import and brief headless-run validation (workflow run 49512109390). Employee career-role and management-bonus changes are committed but awaiting CI validation. No APK has been built or tested on a phone. The current workflow validates project import and a short headless run; it does not yet perform full interactive gameplay tests or Android export. Do not mark a test complete until its result is verified.
