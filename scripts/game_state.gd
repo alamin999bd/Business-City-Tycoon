@@ -1,32 +1,74 @@
 extends Node
+
 signal economy_changed
 signal city_changed
+signal language_changed
 
 const SAVE_PATH := "user://business_city_save.json"
+const CITIES := [
+	{"name_en":"Greenfield","name_bn":"গ্রিনফিল্ড","unlock_level":1,"cost":0},
+	{"name_en":"Metro Bay","name_bn":"মেট্রো বে","unlock_level":4,"cost":25000},
+	{"name_en":"Sunrise Coast","name_bn":"সানরাইজ কোস্ট","unlock_level":8,"cost":150000},
+	{"name_en":"Silver Valley","name_bn":"সিলভার ভ্যালি","unlock_level":13,"cost":750000},
+	{"name_en":"Grand Capital","name_bn":"গ্র্যান্ড ক্যাপিটাল","unlock_level":20,"cost":4000000}
+]
+const BUSINESS_CATALOG := [
+	{"id":"shop","en":"Shop","bn":"দোকান","cost":2500.0,"income":18.0,"color":Color(0.25,0.72,0.48)},
+	{"id":"cafe","en":"Cafe","bn":"ক্যাফে","cost":4000.0,"income":29.0,"color":Color(0.72,0.42,0.28)},
+	{"id":"office","en":"Office","bn":"অফিস","cost":6500.0,"income":55.0,"color":Color(0.28,0.55,0.88)},
+	{"id":"restaurant","en":"Restaurant","bn":"রেস্টুরেন্ট","cost":9000.0,"income":76.0,"color":Color(0.88,0.42,0.25)},
+	{"id":"hotel","en":"Hotel","bn":"হোটেল","cost":14000.0,"income":125.0,"color":Color(0.75,0.48,0.82)},
+	{"id":"factory","en":"Factory","bn":"কারখানা","cost":22000.0,"income":210.0,"color":Color(0.83,0.58,0.28)},
+	{"id":"mall","en":"Shopping Mall","bn":"শপিং মল","cost":50000.0,"income":460.0,"color":Color(0.32,0.68,0.78)},
+	{"id":"bank","en":"Bank","bn":"ব্যাংক","cost":90000.0,"income":820.0,"color":Color(0.78,0.72,0.32)},
+	{"id":"school","en":"School","bn":"স্কুল","cost":130000.0,"income":1100.0,"color":Color(0.36,0.68,0.42)},
+	{"id":"hospital","en":"Hospital","bn":"হাসপাতাল","cost":220000.0,"income":1850.0,"color":Color(0.82,0.38,0.42)},
+	{"id":"cinema","en":"Cinema","bn":"সিনেমা হল","cost":350000.0,"income":2900.0,"color":Color(0.58,0.42,0.78)},
+	{"id":"logistics","en":"Logistics Hub","bn":"লজিস্টিকস হাব","cost":600000.0,"income":5100.0,"color":Color(0.48,0.55,0.62)}
+]
+
 var money: float = 25000.0
 var level: int = 1
 var experience: float = 0.0
 var total_income_per_second: float = 0.0
-var employees: int = 2
-var salary_per_employee: float = 12.0
-var current_city: int = 1
+var current_city: int = 0
+var language: String = "en"
 var last_saved_unix: int = 0
-var businesses: Array[Dictionary] = []
+var businesses: Array = []
+var employees: Array = []
+var offline_earnings: float = 0.0
 
 func _ready() -> void:
 	load_game()
 	_recalculate_income()
-	var elapsed := maxi(0, int(Time.get_unix_time_from_system()) - last_saved_unix)
+	var now := int(Time.get_unix_time_from_system())
+	var elapsed := maxi(0, now - last_saved_unix)
 	if last_saved_unix > 0 and elapsed > 0:
-		money += total_income_per_second * float(mini(elapsed, 43200))
+		offline_earnings = total_income_per_second * float(mini(elapsed, 43200))
+		money += offline_earnings
+	last_saved_unix = now
+	save_game()
 	economy_changed.emit()
 
-func build_business(kind: String, cost: float, income: float) -> bool:
+func get_text(en: String, bn: String) -> String:
+	return bn if language == "bn" else en
+
+func get_business_data(id: String) -> Dictionary:
+	for item in BUSINESS_CATALOG:
+		if str(item["id"]) == id:
+			return item
+	return {}
+
+func build_business(id: String) -> bool:
+	var data := get_business_data(id)
+	if data.is_empty():
+		return false
+	var cost := float(data["cost"]) * pow(1.22, float(_count_businesses_of_type(id)))
 	if money < cost:
 		return false
 	money -= cost
-	businesses.append({"kind": kind, "level": 1, "income": income})
-	experience += 20.0
+	businesses.append({"id":id,"city":current_city,"level":1,"income":float(data["income"]),"staff":0})
+	experience += 25.0
 	_check_level()
 	_recalculate_income()
 	save_game()
@@ -37,14 +79,14 @@ func upgrade_business(index: int) -> bool:
 	if index < 0 or index >= businesses.size():
 		return false
 	var item: Dictionary = businesses[index]
-	var cost: float = 500.0 * pow(1.65, float(item["level"])) * float(index + 1)
+	var cost := 500.0 * pow(1.65, float(item["level"])) * float(index + 1)
 	if money < cost:
 		return false
 	money -= cost
 	item["level"] = int(item["level"]) + 1
 	item["income"] = float(item["income"]) * 1.55
 	businesses[index] = item
-	experience += 15.0
+	experience += 20.0
 	_check_level()
 	_recalculate_income()
 	save_game()
@@ -52,61 +94,124 @@ func upgrade_business(index: int) -> bool:
 	return true
 
 func hire_employee() -> bool:
-	var cost := 350.0 * pow(1.35, float(employees - 2))
+	var cost := 500.0 * pow(1.32, float(employees.size()))
 	if money < cost:
 		return false
 	money -= cost
-	employees += 1
+	employees.append({"name":"Employee " + str(employees.size()+1),"level":1,"skill":1,"salary":8.0,"business":-1})
 	_recalculate_income()
 	save_game()
 	economy_changed.emit()
 	return true
 
+func assign_employee(employee_index: int, business_index: int) -> bool:
+	if employee_index < 0 or employee_index >= employees.size():
+		return false
+	if business_index < 0 or business_index >= businesses.size():
+		return false
+	var emp: Dictionary = employees[employee_index]
+	var old_business := int(emp.get("business",-1))
+	if old_business >= 0 and old_business < businesses.size():
+		businesses[old_business]["staff"] = maxi(0,int(businesses[old_business].get("staff",0))-1)
+	emp["business"] = business_index
+	employees[employee_index] = emp
+	businesses[business_index]["staff"] = int(businesses[business_index].get("staff",0))+1
+	_recalculate_income()
+	save_game()
+	economy_changed.emit()
+	return true
+
+func train_employee(index: int) -> bool:
+	if index < 0 or index >= employees.size():
+		return false
+	var emp: Dictionary = employees[index]
+	var cost := 300.0 * pow(1.5,float(emp.get("skill",1)))
+	if money < cost:
+		return false
+	money -= cost
+	emp["skill"] = int(emp.get("skill",1))+1
+	employees[index] = emp
+	_recalculate_income()
+	save_game()
+	economy_changed.emit()
+	return true
+
+func promote_employee(index: int) -> bool:
+	if index < 0 or index >= employees.size():
+		return false
+	var emp: Dictionary = employees[index]
+	var cost := 1000.0 * pow(1.8,float(emp.get("level",1)))
+	if money < cost:
+		return false
+	money -= cost
+	emp["level"] = int(emp.get("level",1))+1
+	emp["salary"] = float(emp.get("salary",8.0))*1.4
+	employees[index] = emp
+	_recalculate_income()
+	save_game()
+	economy_changed.emit()
+	return true
+
+func unlock_next_city() -> bool:
+	var next_city := current_city + 1
+	if next_city >= CITIES.size():
+		return false
+	var city: Dictionary = CITIES[next_city]
+	if level < int(city["unlock_level"]) or money < float(city["cost"]):
+		return false
+	money -= float(city["cost"])
+	current_city = next_city
+	city_changed.emit()
+	save_game()
+	economy_changed.emit()
+	return true
+
+func _count_businesses_of_type(id: String) -> int:
+	var count := 0
+	for item in businesses:
+		if str(item.get("id","")) == id and int(item.get("city",0)) == current_city:
+			count += 1
+	return count
+
 func _recalculate_income() -> void:
 	var gross := 0.0
 	for item in businesses:
-		gross += float(item.get("income", 0.0))
-	total_income_per_second = maxf(0.0, gross - employees * salary_per_employee)
+		var staff_count := int(item.get("staff",0))
+		var staff_bonus := 1.0 + float(staff_count) * 0.08
+		gross += float(item.get("income",0.0)) * staff_bonus
+	var salaries := 0.0
+	for emp in employees:
+		salaries += float(emp.get("salary",8.0))
+	total_income_per_second = maxf(0.0,gross-salaries)
 
 func _check_level() -> void:
-	while experience >= level * 100.0:
-		experience -= level * 100.0
+	while experience >= float(level * 100):
+		experience -= float(level * 100)
 		level += 1
 
 func save_game() -> void:
 	last_saved_unix = int(Time.get_unix_time_from_system())
-	var data := {
-		"money": money, "level": level, "experience": experience,
-		"employees": employees, "current_city": current_city,
-		"last_saved_unix": last_saved_unix, "businesses": businesses
-	}
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var data := {"money":money,"level":level,"experience":experience,"current_city":current_city,"language":language,"last_saved_unix":last_saved_unix,"businesses":businesses,"employees":employees}
+	var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(data))
 
 func load_game() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
 		return
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var file := FileAccess.open(SAVE_PATH,FileAccess.READ)
 	if not file:
 		return
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return
-	money = float(parsed.get("money", money))
-	level = int(parsed.get("level", level))
-	experience = float(parsed.get("experience", experience))
-	employees = int(parsed.get("employees", employees))
-	current_city = int(parsed.get("current_city", current_city))
-	last_saved_unix = int(parsed.get("last_saved_unix", 0))
-	var saved_businesses: Variant = parsed.get("businesses", [])
-	if typeof(saved_businesses) == TYPE_ARRAY:
-		businesses.clear()
-		for item in saved_businesses:
-			if typeof(item) == TYPE_DICTIONARY:
-				businesses.append(item)
-	_recalculate_income()
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
-		save_game()
+	money = float(parsed.get("money",money))
+	level = int(parsed.get("level",level))
+	experience = float(parsed.get("experience",experience))
+	current_city = clampi(int(parsed.get("current_city",current_city)),0,CITIES.size()-1)
+	language = str(parsed.get("language",language))
+	last_saved_unix = int(parsed.get("last_saved_unix",0))
+	if typeof(parsed.get("businesses",[])) == TYPE_ARRAY:
+		businesses = parsed.get("businesses",[])
+	if typeof(parsed.get("employees",[])) == TYPE_ARRAY:
+		employees = parsed.get("employees",[])
