@@ -472,6 +472,7 @@ func _setup_ui() -> void:
 	_add_action_button(actions,"Train employee","🎓 Train",_on_train_pressed)
 	_add_action_button(actions,"Promote employee","⭐ Promote",_on_promote_pressed)
 	_add_action_button(actions,"Change employee role","🔁 Role",_on_change_role_pressed)
+	_add_action_button(actions,"Dismiss employee","🗑 Dismiss",_on_dismiss_employee_pressed)
 	_add_action_button(actions,"City overview","🌆 Cities",_on_city_overview_pressed)
 	_add_action_button(actions,"Unlock next city","🔓 Unlock",_on_city_pressed)
 	_add_action_button(actions,"Change language","বাংলা / EN",_on_language_pressed)
@@ -617,6 +618,18 @@ func _on_change_role_pressed() -> void:
 		status_label.text = GameState.get_text("Role changed to ","পদ পরিবর্তন হয়েছে: ") + next_role
 	else:
 		status_label.text = GameState.get_text("Not enough money or role unavailable","টাকা কম অথবা এই পদ এখনো পাওয়া যায়নি")
+	_refresh_ui()
+
+func _on_dismiss_employee_pressed() -> void:
+	if GameState.employees.is_empty():
+		status_label.text = GameState.get_text("No employee to dismiss","বরখাস্ত করার মতো কর্মচারী নেই")
+		return
+	var index := clampi(GameState.selected_employee,0,GameState.employees.size()-1)
+	var employee_name := str(GameState.employees[index].get("name","Employee"))
+	if GameState.fire_employee(index):
+		status_label.text = GameState.get_text("Dismissed: ","বরখাস্ত করা হয়েছে: ") + employee_name
+	else:
+		status_label.text = GameState.get_text("Could not dismiss employee","কর্মচারী বরখাস্ত করা যায়নি")
 	_refresh_ui()
 
 func _on_city_pressed() -> void:
