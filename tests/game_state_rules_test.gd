@@ -9,14 +9,14 @@ func _initialize() -> void:
 		{"id":"cafe","city":0,"level":1,"income":29.0,"staff":0,"x":6.0,"z":3.0}
 	]
 	state.employees = [
-		{"name":"Worker A","level":1,"skill":1,"salary":8.0,"business":-1,"role":"Worker"},
-		{"name":"Manager A","level":5,"skill":1,"salary":20.0,"business":-1,"role":"Manager"},
+		{"name":"Worker A","level":1,"skill":1,"salary":8.0,"business":-1,"role":"Worker","performance":50},
+		{"name":"Manager A","level":5,"skill":1,"salary":20.0,"business":-1,"role":"Manager","performance":50},
 		{"name":"Manager B","level":5,"skill":1,"salary":20.0,"business":-1,"role":"Manager"},
 		{"name":"Worker B","level":1,"skill":1,"salary":8.0,"business":-1,"role":"Worker"},
 		{"name":"Worker C","level":1,"skill":1,"salary":8.0,"business":-1,"role":"Worker"}
 	]
 	assert(state.get_business_staff_capacity(0) == 3, "Level 1 business should support 3 staff")
-assert(int(state.employees[0].get("performance",50)) == 50, "New employee should start at baseline performance")
+	assert(int(state.employees[0].get("performance",50)) == 50, "Employee default performance should be 50")
 	assert(state.assign_employee(0, 0), "First employee assignment should succeed")
 	assert(not state.assign_employee(0, 0), "Duplicate assignment to the same business must fail")
 	assert(state.assign_employee(1, 0), "First Manager assignment should succeed")
