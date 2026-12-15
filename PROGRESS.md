@@ -172,3 +172,14 @@ The push should trigger both Godot project validation and Android debug APK buil
 - Mobile UI feedback now reports current staff/capacity and explains full-capacity or existing-manager cases.
 - Commits: 5b584fba346a68d3cf6183bd249c5b458cfe4f87 (GameState rules), e645869b34ccdbed16d83b7133cd2d547f3a5c51 (UI feedback).
 - Validation for these latest commits is pending; trigger and inspect Godot import plus Android Debug APK build before marking them passed.
+
+
+## Employee performance system — 2026-12-15
+- New hires receive a baseline performance rating of 50%.
+- Training increases employee performance by 5 points (capped at 100) in addition to the existing skill increase.
+- Promotion increases performance by 3 points (capped at 100).
+- Employee performance contributes to the employee skill bonus used in business income calculations.
+- Employee roster now displays performance percentage.
+- Automated baseline-performance assertion added to the employee rules test.
+- Commits: d59bd7a932dfd88196a43cd3613d289eb4ae90f9 (performance model), 7320d4233021dd6249074ad04c880750016256fc (roster display), fa1cf0a503d764c6a03f4bca58fea6451fb4a0a0 (test assertion).
+- Godot and Android validation for the newest commits is running; results must be checked before marking passed.
