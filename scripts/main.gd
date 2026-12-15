@@ -9,6 +9,7 @@ var city_label: Label
 var status_label: Label
 var business_list: VBoxContainer
 var building_nodes: Array = []
+var decoration_nodes: Array = []
 var autosave_elapsed: float = 0.0
 var selected_business: int = -1
 var selected_build_id: String = ""
@@ -67,7 +68,85 @@ func _setup_world() -> void:
 		_add_box(Vector3(float(i)*2.0,0.03,0),Vector3(1.92,0.06,0.58),Color(0.22,0.24,0.27))
 		_add_box(Vector3(0,0.031,float(i)*2.0),Vector3(0.58,0.06,1.92),Color(0.22,0.24,0.27))
 	_add_box(Vector3(0,0.05,0),Vector3(1.4,0.1,1.4),Color(0.34,0.48,0.32))
+	_create_city_decorations()
 
+
+
+func _create_city_decorations() -> void:
+	for node in decoration_nodes:
+		if is_instance_valid(node):
+			node.queue_free()
+	decoration_nodes.clear()
+	# Trees around the outer city blocks.
+	for z in [-13.0,-9.0,-5.0,5.0,9.0,13.0]:
+		for x in [-13.0,13.0]:
+			_create_tree(Vector3(x,0,z))
+	for x in [-9.0,-5.0,5.0,9.0]:
+		for z in [-13.0,13.0]:
+			_create_tree(Vector3(x,0,z))
+	# Lamps beside the main north-south and east-west roads.
+	for i in range(-6,7,2):
+		_create_street_light(Vector3(-1.35,0,float(i)*2.0))
+		_create_street_light(Vector3(1.35,0,float(i)*2.0))
+		_create_street_light(Vector3(float(i)*2.0,0,-1.35))
+		_create_street_light(Vector3(float(i)*2.0,0,1.35))
+
+func _create_tree(pos: Vector3) -> void:
+	var root := Node3D.new()
+	root.position = pos
+	add_child(root)
+	decoration_nodes.append(root)
+	var trunk := MeshInstance3D.new()
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.10
+	trunk_mesh.bottom_radius = 0.16
+	trunk_mesh.height = 1.0
+	trunk.mesh = trunk_mesh
+	trunk.position.y = 0.5
+	var bark := StandardMaterial3D.new()
+	bark.albedo_color = Color(0.34,0.20,0.12)
+	trunk.material_override = bark
+	root.add_child(trunk)
+	var crown := MeshInstance3D.new()
+	var crown_mesh := SphereMesh.new()
+	crown_mesh.radius = 0.62
+	crown_mesh.height = 1.25
+	crown.mesh = crown_mesh
+	crown.position.y = 1.35
+	var leaves := StandardMaterial3D.new()
+	leaves.albedo_color = Color(0.16,0.43,0.22)
+	crown.material_override = leaves
+	root.add_child(crown)
+
+func _create_street_light(pos: Vector3) -> void:
+	var root := Node3D.new()
+	root.position = pos
+	add_child(root)
+	decoration_nodes.append(root)
+	var pole := MeshInstance3D.new()
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.035
+	pole_mesh.bottom_radius = 0.055
+	pole_mesh.height = 2.0
+	pole.mesh = pole_mesh
+	pole.position.y = 1.0
+	var metal := StandardMaterial3D.new()
+	metal.albedo_color = Color(0.16,0.18,0.20)
+	pole.material_override = metal
+	root.add_child(pole)
+	var lamp := MeshInstance3D.new()
+	var lamp_mesh := SphereMesh.new()
+	lamp_mesh.radius = 0.16
+	lamp_mesh.height = 0.22
+	lamp.mesh = lamp_mesh
+	lamp.position = Vector3(0,2.0,0)
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(1.0,0.88,0.55)
+	glow.emission_enabled = true
+	glow.emission = Color(1.0,0.72,0.30)
+	glow.emission_energy_multiplier = 0.7
+	lamp.material_override = glow
+	root.add_child(lamp)
 
 func _create_building(pos: Vector3, height: float, tint: Color, building_level: int) -> Node3D:
 	var root := Node3D.new()
