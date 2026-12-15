@@ -126,3 +126,11 @@ The push should trigger both Godot project validation and Android debug APK buil
 - Source ZIP packaging is independent of release signing and uploads as a separate artifact.
 - Release workflow commits: 2000abb31ba4cd2854b46836e4d581bbef815a9c and 20a4004c0527679b6539b743b9ed87019f1c8ba5.
 - Remaining: configure the private signing-key secrets, run/verify signed Release APK, download and verify Source ZIP, perform on-device gameplay testing, and continue incomplete gameplay systems (role reassignment/dedicated manager assignment and traffic/advanced ambience).
+
+## Visual and mobile UI overhaul — 2026-12-15
+- Reviewed both user-provided gameplay videos. The current prototype is visibly far below the colorful, detailed isometric office/city-management reference.
+- Commit d55b3eac47edc715a194a3e9faae297f105dcc25 replaces the fixed desktop-style HUD with a responsive anchored mobile HUD, a compact 4-column action dock, a collapsible business catalogue, and clearer cash/income/level/city indicators.
+- Godot import and brief headless project run passed for the UI commit (workflow run 49553556044). This validates project loading only, not touch layout or gameplay on a phone.
+- Commit f258d8ab00a04903b384dda4c8deeb18c0e28cc3 adds wider paved avenues, sidewalks, lane markings, crosswalks, pocket parks and more distinct storefront details/signage for different business categories.
+- Godot validation run 49553720057 is in progress; Android debug build run 49553720334 is queued. Do not treat either as passed until their final results are checked.
+- This is an incremental visual improvement, not yet equivalent to the reference game. Still needed: more detailed unique building models/interiors, animated citizens and vehicles, richer city activity, polished onboarding/tutorial, complete employee/manager controls, and actual device gameplay testing.
