@@ -72,7 +72,7 @@ jobs:
       - name: Export Android debug APK
         run: |
           mkdir -p build
-          "$GODOT_BIN" --headless --path . --export-debug "Android" build/BusinessCityTycoon-debug.apk
+          "$GODOT_BIN" --headless --path . --install-android-build-template --export-debug "Android" build/BusinessCityTycoon-debug.apk
           test -s build/BusinessCityTycoon-debug.apk
 
       - name: Verify APK signature
