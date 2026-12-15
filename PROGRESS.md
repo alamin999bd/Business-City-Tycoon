@@ -142,3 +142,9 @@ The push should trigger both Godot project validation and Android debug APK buil
 - Debug APK artifact ID: 16886020970 (23,932,759 bytes; expires 2026-12-29). It is debug-signed and has not been tested on a physical phone.
 - Release workflow run 49554476692 failed before creating any jobs (jobs endpoint returned total_count=0). The workflow YAML is present on main; investigate the GitHub Actions workflow configuration/validation separately. Do not treat the signed Release APK or source ZIP as available yet.
 - Remaining gameplay work includes direct employee role/manager assignment controls, deeper gameplay testing, visual polish and Android device testing.
+
+## Employee role reassignment — 2026-12-15
+- Added a role-change action to the staff action dock. The selected employee can cycle through roles they qualify for: Worker, Senior Worker (level 2+), Supervisor (level 3+) and Manager (level 5+).
+- Role changes have an in-game cost, update salary-independent management bonuses, recalculate business income and save locally.
+- Commits: ed66cb511ad58b745f716989d1bfea5df8dc1589 (GameState role-change logic), ce70ebf57ceda296f745409d886a14a4b429d50a (UI control).
+- This change is pending Godot validation and Android debug APK build; do not treat it as tested until CI finishes.
