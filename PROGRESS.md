@@ -148,3 +148,11 @@ The push should trigger both Godot project validation and Android debug APK buil
 - Role changes have an in-game cost, update salary-independent management bonuses, recalculate business income and save locally.
 - Commits: ed66cb511ad58b745f716989d1bfea5df8dc1589 (GameState role-change logic), ce70ebf57ceda296f745409d886a14a4b429d50a (UI control).
 - This change is pending Godot validation and Android debug APK build; do not treat it as tested until CI finishes.
+
+## Employee dismissal and release packaging — 2026-12-15
+- Added a Dismiss action to the mobile action dock. Dismissing an employee updates assigned business staff counts and recalculates income; selected employee index is kept valid after removal.
+- Added a separate streamlined workflow at `.github/workflows/release.yml` for a clean Source ZIP and signed Android Release APK. It now triggers on every push to main and supports manual dispatch.
+- Updated README.md to distinguish implemented prototype features from unfinished systems and to state that physical Android gameplay QA is still pending.
+- Commits: a642c9cbb71452855f27f01927ce607631202079 (safe employee selection after dismissal), e965a46e935a9b97db77255e16b14accd99e94b8 (dismissal UI), 94abe04f907bdbb740e5de9565e7f8c93634ab22 (README status), f9f968f87b1f39c471aeafd6106b15dd1490dd6b and 0d41feb1e3da52d16ec022ed5d780c4cb347ea60 (release packaging workflow).
+- Recent employee role UI commit ce70ebf57ceda296f745409d886a14a4b429d50a passed Godot project validation and Android Debug APK build (run 49555096100 and run 49555096109). The APK was signed and uploaded by the workflow.
+- Release APK still depends on four repository Actions secrets: BCT_RELEASE_KEYSTORE_BASE64, BCT_RELEASE_KEYSTORE_PASSWORD, BCT_RELEASE_KEY_ALIAS, BCT_RELEASE_KEY_PASSWORD. The workflow must be allowed to run and source artifact verified before calling release packaging complete.
