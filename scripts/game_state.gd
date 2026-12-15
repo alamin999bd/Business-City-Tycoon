@@ -1,6 +1,4 @@
 extends Node
-class_name GameState
-
 signal economy_changed
 signal city_changed
 
@@ -108,3 +106,7 @@ func load_game() -> void:
 			if typeof(item) == TYPE_DICTIONARY:
 				businesses.append(item)
 	_recalculate_income()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		save_game()
