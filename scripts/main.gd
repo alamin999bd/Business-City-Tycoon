@@ -8,6 +8,7 @@ var employee_label: Label
 var city_label: Label
 var status_label: Label
 var business_list: VBoxContainer
+var catalog_panel: PanelContainer
 var building_nodes: Array = []
 var decoration_nodes: Array = []
 var autosave_elapsed: float = 0.0
@@ -222,32 +223,61 @@ func _refresh_city() -> void:
 		building_nodes.append(building)
 	_refresh_business_buttons()
 
+
 func _setup_ui() -> void:
 	ui_layer = CanvasLayer.new()
 	add_child(ui_layer)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_PASS
+	ui_layer.add_child(root)
+
 	var top := PanelContainer.new()
-	top.position = Vector2(14,12)
-	top.size = Vector2(390,142)
-	ui_layer.add_child(top)
+	top.name = "TopHud"
+	top.anchor_left = 0.025
+	top.anchor_top = 0.015
+	top.anchor_right = 0.975
+	top.offset_bottom = 116
+	top.add_theme_stylebox_override("panel", _make_panel_style(Color(0.035,0.09,0.15,0.94), Color(0.20,0.58,0.78,0.9), 18))
+	root.add_child(top)
 	var stats := VBoxContainer.new()
+	stats.add_theme_constant_override("separation", 3)
 	top.add_child(stats)
+	var headline := HBoxContainer.new()
+	headline.add_theme_constant_override("separation", 14)
+	stats.add_child(headline)
 	money_label = Label.new()
 	income_label = Label.new()
+	for label in [money_label,income_label]:
+		label.add_theme_font_size_override("font_size", 18)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		headline.add_child(label)
+	var detail_row := HBoxContainer.new()
+	detail_row.add_theme_constant_override("separation", 12)
+	stats.add_child(detail_row)
 	level_label = Label.new()
 	employee_label = Label.new()
 	city_label = Label.new()
-	for label in [money_label,income_label,level_label,employee_label,city_label]:
-		label.add_theme_font_size_override("font_size",18)
-		stats.add_child(label)
-	var side := PanelContainer.new()
-	side.position = Vector2(14,170)
-	side.size = Vector2(300,500)
-	ui_layer.add_child(side)
+	for label in [level_label,employee_label,city_label]:
+		label.add_theme_font_size_override("font_size", 14)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		detail_row.add_child(label)
+
+	catalog_panel = PanelContainer.new()
+	catalog_panel.name = "BuildCatalog"
+	catalog_panel.anchor_left = 0.025
+	catalog_panel.anchor_top = 0.16
+	catalog_panel.anchor_right = 0.68
+	catalog_panel.anchor_bottom = 0.73
+	catalog_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.035,0.08,0.13,0.97), Color(0.18,0.52,0.72,0.9), 16))
+	root.add_child(catalog_panel)
+	catalog_panel.visible = false
 	var side_col := VBoxContainer.new()
-	side.add_child(side_col)
+	side_col.add_theme_constant_override("separation", 7)
+	catalog_panel.add_child(side_col)
 	var title := Label.new()
-	title.text = "BUSINESS"
-	title.add_theme_font_size_override("font_size",22)
+	title.text = GameState.get_text("CHOOSE A BUSINESS","ব্যবসা নির্বাচন করুন")
+	title.add_theme_font_size_override("font_size", 19)
 	side_col.add_child(title)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -255,45 +285,80 @@ func _setup_ui() -> void:
 	business_list = VBoxContainer.new()
 	business_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(business_list)
-	var actions := VBoxContainer.new()
-	actions.position = Vector2(330,500)
-	actions.size = Vector2(650,195)
-	ui_layer.add_child(actions)
-	var row1 := HBoxContainer.new()
-	actions.add_child(row1)
-	_add_action_button(row1,"Upgrade selected","Upgrade",_on_upgrade_pressed)
-	_add_action_button(row1,"Hire employee","Hire",_on_hire_pressed)
-	_add_action_button(row1,"Assign staff","Assign",_on_assign_pressed)
-	var row2 := HBoxContainer.new()
-	actions.add_child(row2)
-	_add_action_button(row2,"Train employee","Train",_on_train_pressed)
-	_add_action_button(row2,"Promote employee","Promote",_on_promote_pressed)
-	_add_action_button(row2,"Unlock next city","Next City",_on_city_pressed)
-	_add_action_button(row2,"Change language","বাংলা / EN",_on_language_pressed)
-	var row3 := HBoxContainer.new()
-	actions.add_child(row3)
-	_add_action_button(row3,"Select business","Select Biz",_on_select_business_pressed)
-	_add_action_button(row3,"Next employee","Next Staff",_on_next_employee_pressed)
-	_add_action_button(row3,"Dismiss employee","Dismiss",_on_fire_employee_pressed)
-	_add_action_button(row3,"Previous city","Prev City",_on_previous_city_pressed)
-	var row4 := HBoxContainer.new()
-	actions.add_child(row4)
-	_add_action_button(row4,"City overview","Cities",_on_city_overview_pressed)
-	var row5 := HBoxContainer.new()
-	actions.add_child(row5)
-	_add_action_button(row5,"Staff roster","Staff",_on_staff_roster_pressed)
-	status_label = Label.new()
-	status_label.position = Vector2(430,18)
-	status_label.add_theme_font_size_override("font_size",20)
-	ui_layer.add_child(status_label)
 
-func _add_action_button(parent: HBoxContainer, accessible_name: String, caption: String, callback: Callable) -> void:
+	var dock := PanelContainer.new()
+	dock.name = "ActionDock"
+	dock.anchor_left = 0.025
+	dock.anchor_right = 0.975
+	dock.anchor_top = 0.755
+	dock.anchor_bottom = 0.985
+	dock.add_theme_stylebox_override("panel", _make_panel_style(Color(0.035,0.075,0.12,0.96), Color(0.16,0.43,0.62,0.9), 18))
+	root.add_child(dock)
+	var actions := GridContainer.new()
+	actions.columns = 4
+	actions.add_theme_constant_override("h_separation", 6)
+	actions.add_theme_constant_override("v_separation", 6)
+	dock.add_child(actions)
+	_add_action_button(actions,"Build business","🏗 Build",_toggle_build_catalog)
+	_add_action_button(actions,"Upgrade selected","⬆ Upgrade",_on_upgrade_pressed)
+	_add_action_button(actions,"Hire employee","👤 Hire",_on_hire_pressed)
+	_add_action_button(actions,"Assign staff","📋 Assign",_on_assign_pressed)
+	_add_action_button(actions,"Staff roster","👥 Staff",_on_staff_roster_pressed)
+	_add_action_button(actions,"Train employee","🎓 Train",_on_train_pressed)
+	_add_action_button(actions,"Promote employee","⭐ Promote",_on_promote_pressed)
+	_add_action_button(actions,"City overview","🌆 Cities",_on_city_overview_pressed)
+	_add_action_button(actions,"Unlock next city","🔓 Unlock",_on_city_pressed)
+	_add_action_button(actions,"Change language","বাংলা / EN",_on_language_pressed)
+	_add_action_button(actions,"Select business","Select Biz",_on_select_business_pressed)
+	_add_action_button(actions,"Previous city","Prev City",_on_previous_city_pressed)
+
+	status_label = Label.new()
+	status_label.anchor_left = 0.04
+	status_label.anchor_top = 0.135
+	status_label.anchor_right = 0.96
+	status_label.offset_bottom = 34
+	status_label.add_theme_font_size_override("font_size", 14)
+	status_label.add_theme_color_override("font_color", Color(1.0,0.94,0.72))
+	root.add_child(status_label)
+	_refresh_business_buttons()
+
+func _make_panel_style(fill: Color, border_color: Color, corner: int) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = border_color
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(corner)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 9
+	style.content_margin_bottom = 9
+	return style
+
+
+func _add_action_button(parent: Container, accessible_name: String, caption: String, callback: Callable) -> void:
 	var button := Button.new()
 	button.name = accessible_name.replace(" ","")
 	button.text = caption
-	button.custom_minimum_size = Vector2(125,48)
+	button.custom_minimum_size = Vector2(70,44)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size", 13)
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.10,0.27,0.39,0.98)
+	normal.border_color = Color(0.24,0.63,0.78,0.95)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(10)
+	normal.content_margin_left = 3
+	normal.content_margin_right = 3
+	button.add_theme_stylebox_override("normal",normal)
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(0.14,0.38,0.52,1.0)
+	button.add_theme_stylebox_override("hover",hover)
 	button.pressed.connect(callback)
 	parent.add_child(button)
+
+func _toggle_build_catalog() -> void:
+	if is_instance_valid(catalog_panel):
+		catalog_panel.visible = not catalog_panel.visible
 
 func _refresh_business_buttons() -> void:
 	if not is_instance_valid(business_list):
@@ -417,19 +482,29 @@ func _on_language_pressed() -> void:
 	_refresh_business_buttons()
 	_refresh_ui()
 
+
 func _refresh_ui() -> void:
 	if not is_instance_valid(money_label):
 		return
-	money_label.text = GameState.get_text("Money: $","টাকা: $") + str(int(GameState.money))
+	money_label.text = "💰 " + GameState.get_text("$","$") + _format_cash(GameState.money)
 	var chain_units := GameState.get_supply_chain_units(GameState.current_city)
 	var chain_text := ""
 	if chain_units > 0:
-		chain_text = GameState.get_text(" | Supply chains: "," | সরবরাহ চেইন: ") + str(chain_units) + " (+ " + str(chain_units * 8) + "%)"
-	income_label.text = GameState.get_text("Net income: $","নিট আয়: $") + str(snappedf(GameState.total_income_per_second,0.1)) + " / sec" + chain_text
-	level_label.text = GameState.get_text("Level: ","লেভেল: ") + str(GameState.level) + "  XP: " + str(int(GameState.experience))
-	employee_label.text = GameState.get_text("Employees: ","কর্মচারী: ") + str(GameState.employees.size())
+		chain_text = GameState.get_text("  • Supply ","  • সরবরাহ ") + str(chain_units) + " (+" + str(chain_units * 8) + "%)"
+	income_label.text = "↗ " + _format_cash(GameState.total_income_per_second) + "/s" + chain_text
+	level_label.text = "⭐ Lv " + str(GameState.level) + "  XP " + str(int(GameState.experience))
+	employee_label.text = "👥 " + str(GameState.employees.size())
 	var city: Dictionary = GameState.CITIES[GameState.current_city]
-	city_label.text = GameState.get_text("City: ","শহর: ") + GameState.get_text(str(city["name_en"]),str(city["name_bn"]))
+	city_label.text = "🌆 " + GameState.get_text(str(city["name_en"]),str(city["name_bn"]))
+
+func _format_cash(value: float) -> String:
+	if value >= 1000000000.0:
+		return str(snappedf(value/1000000000.0,0.1)) + "B"
+	if value >= 1000000.0:
+		return str(snappedf(value/1000000.0,0.1)) + "M"
+	if value >= 10000.0:
+		return str(snappedf(value/1000.0,0.1)) + "K"
+	return str(int(value))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
