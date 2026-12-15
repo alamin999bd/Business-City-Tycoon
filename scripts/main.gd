@@ -11,7 +11,6 @@ var business_list: VBoxContainer
 var building_nodes: Array = []
 var autosave_elapsed: float = 0.0
 var selected_business: int = -1
-var selected_employee: int = 0
 var selected_build_id: String = ""
 
 func _ready() -> void:
@@ -132,8 +131,8 @@ func _setup_ui() -> void:
 	business_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(business_list)
 	var actions := VBoxContainer.new()
-	actions.position = Vector2(330,540)
-	actions.size = Vector2(560,145)
+	actions.position = Vector2(330,500)
+	actions.size = Vector2(650,195)
 	ui_layer.add_child(actions)
 	var row1 := HBoxContainer.new()
 	actions.add_child(row1)
@@ -146,6 +145,12 @@ func _setup_ui() -> void:
 	_add_action_button(row2,"Promote employee","Promote",_on_promote_pressed)
 	_add_action_button(row2,"Unlock next city","Next City",_on_city_pressed)
 	_add_action_button(row2,"Change language","বাংলা / EN",_on_language_pressed)
+	var row3 := HBoxContainer.new()
+	actions.add_child(row3)
+	_add_action_button(row3,"Select business","Select Biz",_on_select_business_pressed)
+	_add_action_button(row3,"Next employee","Next Staff",_on_next_employee_pressed)
+	_add_action_button(row3,"Dismiss employee","Dismiss",_on_fire_employee_pressed)
+	_add_action_button(row3,"Previous city","Prev City",_on_previous_city_pressed)
 	status_label = Label.new()
 	status_label.position = Vector2(430,18)
 	status_label.add_theme_font_size_override("font_size",20)
@@ -194,13 +199,13 @@ func _on_assign_pressed() -> void:
 	if GameState.employees.is_empty() or GameState.businesses.is_empty():
 		status_label.text = GameState.get_text("Hire staff and build a business first","আগে কর্মচারী নিয়োগ ও ব্যবসা তৈরি করুন")
 		return
-	selected_employee = posmod(selected_employee,GameState.employees.size())
+	GameState.selected_employee = posmod(GameState.selected_employee,GameState.employees.size())
 	var target := selected_business
 	if target < 0:
 		target = GameState.businesses.size()-1
-	if GameState.assign_employee(selected_employee,target):
+	if GameState.assign_employee(GameState.selected_employee,target):
 		status_label.text = GameState.get_text("Employee assigned","কর্মচারী দায়িত্ব পেয়েছে")
-		selected_employee = (selected_employee+1)%GameState.employees.size()
+		GameState.selected_employee = (GameState.selected_employee+1)%GameState.employees.size()
 	else:
 		status_label.text = GameState.get_text("Could not assign employee","কর্মচারী নিয়োগ করা যায়নি")
 	_refresh_ui()
@@ -209,7 +214,7 @@ func _on_train_pressed() -> void:
 	if GameState.employees.is_empty():
 		status_label.text = GameState.get_text("Hire an employee first","আগে কর্মচারী নিয়োগ করুন")
 		return
-	var index := posmod(selected_employee,GameState.employees.size())
+	var index := posmod(GameState.selected_employee,GameState.employees.size())
 	status_label.text = GameState.get_text("Training complete","প্রশিক্ষণ সম্পন্ন") if GameState.train_employee(index) else GameState.get_text("Not enough money","পর্যাপ্ত টাকা নেই")
 	_refresh_ui()
 
@@ -224,6 +229,47 @@ func _on_promote_pressed() -> void:
 func _on_city_pressed() -> void:
 	var ok := GameState.unlock_next_city()
 	status_label.text = GameState.get_text("New city unlocked!","নতুন শহর আনলক হয়েছে!") if ok else GameState.get_text("Reach required level and save enough money","প্রয়োজনীয় Level ও টাকা অর্জন করুন")
+	_refresh_ui()
+
+func _on_select_business_pressed() -> void:
+	var owned: Array[int] = []
+	for i in range(GameState.businesses.size()):
+		if int(GameState.businesses[i].get("city",0)) == GameState.current_city:
+			owned.append(i)
+	if owned.is_empty():
+		status_label.text = GameState.get_text("Build a business first","আগে ব্যবসা তৈরি করুন")
+		return
+	var current_position := owned.find(selected_business)
+	selected_business = owned[(current_position + 1) % owned.size()]
+	var item: Dictionary = GameState.businesses[selected_business]
+	var data := GameState.get_business_data(str(item.get("id","shop")))
+	status_label.text = GameState.get_text("Selected: ","নির্বাচিত: ") + GameState.get_text(str(data.get("en","Business")),str(data.get("bn","ব্যবসা")))
+
+func _on_next_employee_pressed() -> void:
+	if GameState.employees.is_empty():
+		status_label.text = GameState.get_text("No employees","কোনো কর্মচারী নেই")
+		return
+	GameState.selected_employee = (GameState.selected_employee + 1) % GameState.employees.size()
+	var emp: Dictionary = GameState.employees[GameState.selected_employee]
+	status_label.text = str(emp.get("name","Employee")) + " | Lv " + str(emp.get("level",1)) + " | Skill " + str(emp.get("skill",1))
+
+func _on_fire_employee_pressed() -> void:
+	if GameState.employees.is_empty():
+		status_label.text = GameState.get_text("No employees to dismiss","বরখাস্ত করার কর্মচারী নেই")
+		return
+	var index := mini(GameState.selected_employee,GameState.employees.size()-1)
+	GameState.fire_employee(index)
+	GameState.selected_employee = mini(index, maxi(0,GameState.employees.size()-1))
+	status_label.text = GameState.get_text("Employee dismissed","কর্মচারী বরখাস্ত হয়েছে")
+	_refresh_ui()
+
+func _on_previous_city_pressed() -> void:
+	if GameState.current_city <= 0:
+		status_label.text = GameState.get_text("This is your first city","এটাই প্রথম শহর")
+		return
+	GameState.switch_city(GameState.current_city-1)
+	selected_business = -1
+	_refresh_city()
 	_refresh_ui()
 
 func _on_language_pressed() -> void:
