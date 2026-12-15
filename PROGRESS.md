@@ -65,3 +65,28 @@ This remains an early prototype, not a complete game. Godot import and a brief h
 - Fix committed in 73283f82c8e9442451b69c5be58e8468dc29952d: remove the hanging template-install command, switch the CI export to Godot's standard Android template by setting `gradle_build/use_gradle_build=false` for the CI export, and bound APK export to 30 minutes.
 - New Android run 49541164511 was confirmed in progress; at the last check it was setting up Android SDK. APK export, signature verification and artifact upload remain unverified.
 - The repository's normal export preset is unchanged; the CI job applies the standard-template setting only in its runner workspace.
+
+
+## Complete Android build failure audit — 2026-12-15
+The Android Actions history was reviewed, including earlier failed attempts. These failures were caused by successive CI workflow/configuration issues rather than a confirmed game-script failure:
+
+- Runs 49512855550, 49512954603 and 49513004251: early Android workflow setup attempts failed before a usable APK export; run/job records were checked.
+- Run 49513096363: Android export rejected the Min SDK and Target SDK overrides because Gradle export was disabled.
+- Runs 49514212473 and 49514465753: same Gradle-only SDK override incompatibility / missing Android Gradle build template was encountered during the early export setup.
+- Run 49515263773: export reported that the Android build template was not installed.
+- Runs 49536721993 and 49536749445: the explicit Android build-template installation command timed out after 8 minutes.
+- Run 49541164511: after switching away from the hanging template installer, export still rejected Min/Target SDK overrides with Gradle export disabled.
+- Run 49541466015: multi-line keytool command passed literal backslash characters to keytool ("Illegal option").
+- Run 49542408649: sed expression used to rewrite export_presets.cfg was malformed.
+- Run 49542824011: the Python replacement wrote literal backslash-n text instead of actual line breaks, corrupting the temporary preset so Godot could not find preset.0/platform or the Android preset.
+
+Consolidated correction:
+- Keep the repository's real export_presets.cfg unchanged.
+- In the CI runner copy only, set gradle_build/use_gradle_build=false and remove the Gradle-only min_sdk and target_sdk options.
+- Use a one-line keytool invocation.
+- Use Python to rewrite the temporary preset with actual newline characters (path.write_text("\\n".join(updated) + "\\n")).
+- The hanging Android template installer is removed; the current export uses Godot's downloaded standard Android export template.
+
+Latest correction commit: e05cfd401979a11fa959c70a4e1564189f0440ef.
+New Android workflow run: 49544250288 (queued at last check). Godot project check: 49544250269 (in progress at last check).
+No APK has been verified yet. Continue from the latest run and inspect export, signature verification and artifact upload before declaring the Android build successful.
